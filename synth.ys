@@ -1,0 +1,8 @@
+read_verilog rtl/amine/pwm_channel.v rtl/amine/pwm_prescaler.v
+read_verilog rtl/karim/pwm_regif.v rtl/karim/pwm_deadtime.v
+read_verilog rtl/pwm_master_controller.v
+hierarchy -check -top pwm_master_controller
+synth -top pwm_master_controller
+check -assert
+stat
+write_verilog -noattr build/pwm_generic_netlist.v

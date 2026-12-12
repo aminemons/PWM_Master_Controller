@@ -1,0 +1,13 @@
+Simulation RTL / Icarus Verilog 11.0
+PASS Amine datapath checks=595418
+VCD info: dumpfile pwm_karim.vcd opened for output.
+PASS Karim control checks=811
+VCD info: dumpfile pwm_top.vcd opened for output.
+PASS top checks=132
+
+Synthèse générique / Yosys 0.71 (YoWASP)
+Found and reported 0 problems.
+
+Simulation intégrée de la netlist générique / Icarus Verilog 11.0
+VCD info: dumpfile pwm_top.vcd opened for output.
+PASS top checks=132
