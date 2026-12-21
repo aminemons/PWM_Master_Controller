@@ -4,7 +4,6 @@ meta:
 
 DESIGN_NAME: chip_top
 
-# Team RTL is referenced from the repository root, not duplicated in this folder.
 VERILOG_FILES:
   - dir::../src/chip_top.sv
   - dir::../src/chip_core.sv
@@ -17,14 +16,14 @@ VERILOG_FILES:
 
 USE_SLANG: true
 SLANG_ARGUMENTS: ['--keep-hierarchy']
+# Match the official IHP chip template: pad PG terminals are handled by the
+# physical global-connect/PDN flow, not by extra RTL top-level signal ports.
 VERILOG_DEFINES:
   - FUNCTIONAL
-  - USE_POWER_PINS
   - PAD_sg13g2_io
 
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
 
-# Instance names must match the generate-block names in src/chip_top.sv.
 PAD_SOUTH:
   - clk_pad
   - rst_n_pad
@@ -98,8 +97,7 @@ CLOCK_PORT: clk_PAD
 CLOCK_NET: clk_pad/p2c
 CLOCK_PERIOD: 10.0
 
-# Provisional geometry. Recalculate from measured pad geometry and mapped
-# standard-cell area before the physical floorplan is frozen.
+# Provisional geometry; recalculate from measured pad and standard-cell area.
 FP_SIZING: absolute
 DIE_AREA: [0, 0, 2000, 2000]
 CORE_AREA: [400, 400, 1600, 1600]
@@ -117,5 +115,3 @@ EXTRA_LEFS:
   - dir::../ip/sg13g2_bondpad_70x70_novias/lef/bondpad_70x70_novias.lef
 IGNORE_DISCONNECTED_MODULES:
   - bondpad_70x70_novias
-
-# The PWM core currently has no SRAM or other hard macros.
