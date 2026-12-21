@@ -6,22 +6,45 @@ source $::env(SCRIPTS_DIR)/openroad/common/io.tcl
 source $::env(SCRIPTS_DIR)/openroad/common/set_global_connections.tcl
 set_global_connections
 
+# SG13G2 I/O LEF power-pin names are lowercase (vdd, vss, iovdd, iovss).
+# The PDK's standard-cell global connections cover uppercase VDD/VSS; add
+# explicit connections for the physical I/O pads and keep the I/O domain
+# separate from the core VDD/VSS domain.
+set db_block [ord::get_db_block]
+foreach {rail sig_type} {
+    IOVDD POWER
+    IOVSS GROUND
+} {
+    set db_net [$db_block findNet $rail]
+    if {$db_net == "NULL"} {
+        set db_net [odb::dbNet_create $db_block $rail]
+        $db_net setSpecial
+        $db_net setSigType $sig_type
+    }
+}
+
+add_global_connection -net VDD   -inst_pattern .* -pin_pattern {^vdd$}   -power
+add_global_connection -net VSS   -inst_pattern .* -pin_pattern {^vss$}   -ground
+add_global_connection -net IOVDD -inst_pattern .* -pin_pattern {^iovdd$} -power
+add_global_connection -net IOVSS -inst_pattern .* -pin_pattern {^iovss$} -ground
+global_connect -verbose
+
 set secondary [list]
 foreach vdd $::env(VDD_NETS) gnd $::env(GND_NETS) {
     if { $vdd != $::env(VDD_NET) } {
         lappend secondary $vdd
-        set db_net [[ord::get_db_block] findNet $vdd]
+        set db_net [$db_block findNet $vdd]
         if {$db_net == "NULL"} {
-            set net [odb::dbNet_create [ord::get_db_block] $vdd]
+            set net [odb::dbNet_create $db_block $vdd]
             $net setSpecial
             $net setSigType "POWER"
         }
     }
     if { $gnd != $::env(GND_NET) } {
         lappend secondary $gnd
-        set db_net [[ord::get_db_block] findNet $gnd]
+        set db_net [$db_block findNet $gnd]
         if {$db_net == "NULL"} {
-            set net [odb::dbNet_create [ord::get_db_block] $gnd]
+            set net [odb::dbNet_create $db_block $gnd]
             $net setSpecial
             $net setSigType "GROUND"
         }
@@ -114,6 +137,6 @@ if { $::env(PDN_CORE_RING) == 1 } {
     }
     if { [info exists ::env(PDN_CORE_VERTICAL_LAYER)] && [info exists ::env(PDN_CORE_HORIZONTAL_LAYER)] } {
         add_pdn_connect -grid stdcell_grid \
-            -layers "$::env(PDN_CORE_VERTICAL_LAYER) $::env(PDN_CORE_HORIZONTAL_LAYER)"
+            -layers "$::env(PDN_CORE_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
     }
 }
