@@ -1,0 +1,6 @@
+IHP-Open-PDK/
+runs/
+final/
+build/
+*.log
+*.tmp
