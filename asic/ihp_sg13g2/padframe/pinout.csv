@@ -1,0 +1,45 @@
+pad_bus,index,logical_signal,direction,pad_cell,side,instance,notes
+clk_PAD,,clk,input,sg13g2_IOPadIn,south,clk_pad,Dedicated clock pad
+rst_n_PAD,,rst_n,input,sg13g2_IOPadIn,south,rst_n_pad,Active-low reset; release synchronized in core
+input_PAD,0,we,input,sg13g2_IOPadIn,south,inputs[0].input_pad,
+input_PAD,1,addr[0],input,sg13g2_IOPadIn,south,inputs[1].input_pad,
+input_PAD,2,addr[1],input,sg13g2_IOPadIn,south,inputs[2].input_pad,
+input_PAD,3,addr[2],input,sg13g2_IOPadIn,south,inputs[3].input_pad,
+input_PAD,4,addr[3],input,sg13g2_IOPadIn,south,inputs[4].input_pad,
+input_PAD,5,wdata[0],input,sg13g2_IOPadIn,south,inputs[5].input_pad,
+input_PAD,6,wdata[1],input,sg13g2_IOPadIn,south,inputs[6].input_pad,
+input_PAD,7,wdata[2],input,sg13g2_IOPadIn,south,inputs[7].input_pad,
+input_PAD,8,wdata[3],input,sg13g2_IOPadIn,south,inputs[8].input_pad,
+input_PAD,9,wdata[4],input,sg13g2_IOPadIn,east,inputs[9].input_pad,
+input_PAD,10,wdata[5],input,sg13g2_IOPadIn,east,inputs[10].input_pad,
+input_PAD,11,wdata[6],input,sg13g2_IOPadIn,east,inputs[11].input_pad,
+input_PAD,12,wdata[7],input,sg13g2_IOPadIn,east,inputs[12].input_pad,
+input_PAD,13,wdata[8],input,sg13g2_IOPadIn,east,inputs[13].input_pad,
+input_PAD,14,wdata[9],input,sg13g2_IOPadIn,east,inputs[14].input_pad,
+input_PAD,15,wdata[10],input,sg13g2_IOPadIn,east,inputs[15].input_pad,
+input_PAD,16,wdata[11],input,sg13g2_IOPadIn,east,inputs[16].input_pad,
+input_PAD,17,wdata[12],input,sg13g2_IOPadIn,east,inputs[17].input_pad,
+input_PAD,18,wdata[13],input,sg13g2_IOPadIn,east,inputs[18].input_pad,
+input_PAD,19,wdata[14],input,sg13g2_IOPadIn,east,inputs[19].input_pad,
+input_PAD,20,wdata[15],input,sg13g2_IOPadIn,east,inputs[20].input_pad,
+output_PAD,0,rdata[0],output,sg13g2_IOPadOut4mA,north,outputs[0].output_pad,Drive strength provisional
+output_PAD,1,rdata[1],output,sg13g2_IOPadOut4mA,north,outputs[1].output_pad,Drive strength provisional
+output_PAD,2,rdata[2],output,sg13g2_IOPadOut4mA,north,outputs[2].output_pad,Drive strength provisional
+output_PAD,3,rdata[3],output,sg13g2_IOPadOut4mA,north,outputs[3].output_pad,Drive strength provisional
+output_PAD,4,rdata[4],output,sg13g2_IOPadOut4mA,north,outputs[4].output_pad,Drive strength provisional
+output_PAD,5,rdata[5],output,sg13g2_IOPadOut4mA,north,outputs[5].output_pad,Drive strength provisional
+output_PAD,6,rdata[6],output,sg13g2_IOPadOut4mA,north,outputs[6].output_pad,Drive strength provisional
+output_PAD,7,rdata[7],output,sg13g2_IOPadOut4mA,north,outputs[7].output_pad,Drive strength provisional
+output_PAD,8,rdata[8],output,sg13g2_IOPadOut4mA,north,outputs[8].output_pad,Drive strength provisional
+output_PAD,9,rdata[9],output,sg13g2_IOPadOut4mA,north,outputs[9].output_pad,Drive strength provisional
+output_PAD,10,rdata[10],output,sg13g2_IOPadOut4mA,north,outputs[10].output_pad,Drive strength provisional
+output_PAD,11,rdata[11],output,sg13g2_IOPadOut4mA,west,outputs[11].output_pad,Drive strength provisional
+output_PAD,12,rdata[12],output,sg13g2_IOPadOut4mA,west,outputs[12].output_pad,Drive strength provisional
+output_PAD,13,rdata[13],output,sg13g2_IOPadOut4mA,west,outputs[13].output_pad,Drive strength provisional
+output_PAD,14,rdata[14],output,sg13g2_IOPadOut4mA,west,outputs[14].output_pad,Drive strength provisional
+output_PAD,15,rdata[15],output,sg13g2_IOPadOut4mA,west,outputs[15].output_pad,Drive strength provisional
+output_PAD,16,pwm_out[0],output,sg13g2_IOPadOut4mA,west,outputs[16].output_pad,Drive strength provisional
+output_PAD,17,pwm_out[1],output,sg13g2_IOPadOut4mA,west,outputs[17].output_pad,Drive strength provisional
+output_PAD,18,pwm_out[2],output,sg13g2_IOPadOut4mA,west,outputs[18].output_pad,Drive strength provisional
+output_PAD,19,pwm_out[3],output,sg13g2_IOPadOut4mA,west,outputs[19].output_pad,Drive strength provisional
+output_PAD,20,pwm0_n,output,sg13g2_IOPadOut4mA,west,outputs[20].output_pad,Drive strength provisional

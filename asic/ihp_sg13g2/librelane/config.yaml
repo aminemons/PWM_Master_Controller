@@ -1,0 +1,117 @@
+meta:
+  version: 3
+  flow: Chip
+
+DESIGN_NAME: chip_top
+
+VERILOG_FILES:
+  - dir::../src/chip_top.sv
+  - dir::../src/chip_core.sv
+  - dir::../src/reset_sync.sv
+  - dir::../../../rtl/amine/pwm_channel.v
+  - dir::../../../rtl/amine/pwm_prescaler.v
+  - dir::../../../rtl/karim/pwm_regif.v
+  - dir::../../../rtl/karim/pwm_deadtime.v
+  - dir::../../../rtl/pwm_master_controller.v
+
+USE_SLANG: true
+SLANG_ARGUMENTS: ['--keep-hierarchy']
+# Match the official IHP chip template: pad PG terminals are handled by the
+# physical global-connect/PDN flow, not by extra RTL top-level signal ports.
+VERILOG_DEFINES:
+  - FUNCTIONAL
+  - PAD_sg13g2_io
+
+PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+
+PAD_SOUTH:
+  - clk_pad
+  - rst_n_pad
+  - "inputs\\[0\\].input_pad"
+  - "inputs\\[1\\].input_pad"
+  - "inputs\\[2\\].input_pad"
+  - "inputs\\[3\\].input_pad"
+  - "inputs\\[4\\].input_pad"
+  - "inputs\\[5\\].input_pad"
+  - "inputs\\[6\\].input_pad"
+  - "inputs\\[7\\].input_pad"
+  - "inputs\\[8\\].input_pad"
+  - "vdd_pads\\[0\\].vdd_pad"
+  - "vss_pads\\[0\\].vss_pad"
+
+PAD_EAST:
+  - "inputs\\[9\\].input_pad"
+  - "inputs\\[10\\].input_pad"
+  - "inputs\\[11\\].input_pad"
+  - "inputs\\[12\\].input_pad"
+  - "inputs\\[13\\].input_pad"
+  - "inputs\\[14\\].input_pad"
+  - "inputs\\[15\\].input_pad"
+  - "inputs\\[16\\].input_pad"
+  - "inputs\\[17\\].input_pad"
+  - "inputs\\[18\\].input_pad"
+  - "inputs\\[19\\].input_pad"
+  - "inputs\\[20\\].input_pad"
+  - "iovdd_pads\\[0\\].iovdd_pad"
+  - "iovss_pads\\[0\\].iovss_pad"
+
+PAD_NORTH:
+  - "outputs\\[0\\].output_pad"
+  - "outputs\\[1\\].output_pad"
+  - "outputs\\[2\\].output_pad"
+  - "outputs\\[3\\].output_pad"
+  - "outputs\\[4\\].output_pad"
+  - "outputs\\[5\\].output_pad"
+  - "outputs\\[6\\].output_pad"
+  - "outputs\\[7\\].output_pad"
+  - "outputs\\[8\\].output_pad"
+  - "outputs\\[9\\].output_pad"
+  - "outputs\\[10\\].output_pad"
+  - "vdd_pads\\[1\\].vdd_pad"
+  - "vss_pads\\[1\\].vss_pad"
+
+PAD_WEST:
+  - "outputs\\[11\\].output_pad"
+  - "outputs\\[12\\].output_pad"
+  - "outputs\\[13\\].output_pad"
+  - "outputs\\[14\\].output_pad"
+  - "outputs\\[15\\].output_pad"
+  - "outputs\\[16\\].output_pad"
+  - "outputs\\[17\\].output_pad"
+  - "outputs\\[18\\].output_pad"
+  - "outputs\\[19\\].output_pad"
+  - "outputs\\[20\\].output_pad"
+  - "iovdd_pads\\[1\\].iovdd_pad"
+  - "iovss_pads\\[1\\].iovss_pad"
+
+PNR_SDC_FILE: dir::chip_top.sdc
+SIGNOFF_SDC_FILE: dir::chip_top.sdc
+FALLBACK_SDC: dir::chip_top.sdc
+
+VDD_NETS:
+  - VDD
+GND_NETS:
+  - VSS
+
+CLOCK_PORT: clk_PAD
+CLOCK_NET: clk_pad/p2c
+CLOCK_PERIOD: 10.0
+
+# Provisional geometry; recalculate from measured pad and standard-cell area.
+FP_SIZING: absolute
+DIE_AREA: [0, 0, 2000, 2000]
+CORE_AREA: [400, 400, 1600, 1600]
+PL_TARGET_DENSITY_PCT: 35
+GRT_ALLOW_CONGESTION: false
+
+PDN_CORE_RING: true
+PDN_CORE_RING_CONNECT_TO_PADS: true
+PDN_CFG: dir::pdn_cfg.tcl
+
+PAD_BONDPAD_NAME: bondpad_70x70_novias
+EXTRA_GDS:
+  - dir::../ip/sg13g2_bondpad_70x70_novias/gds/bondpad_70x70_novias.gds
+EXTRA_LEFS:
+  - dir::../ip/sg13g2_bondpad_70x70_novias/lef/bondpad_70x70_novias.lef
+IGNORE_DISCONNECTED_MODULES:
+  - bondpad_70x70_novias

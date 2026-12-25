@@ -54,7 +54,22 @@ Deux versions du wrapper existent. `fpga/boolean/led_only/` pilote quatre LED et
 
 Carte de référence : Digilent Arty A7-100 Rev. D/E. Depuis la racine, lancer `vivado -mode batch -source fpga/build.tcl`. Le bouton BTN0 remet la démo à zéro. À son relâchement, le wrapper configure les quatre sorties PWM à 1 kHz, avec des rapports cycliques nominaux de 25 %, 50 %, 75 % et 90 %. La voie 0 applique un temps mort de 20 cycles à 100 MHz (200 ns). Les LED affichent les quatre voies. Les broches JA1–JA4 exposent les voies 0–3 et JA7 expose la sortie complémentaire de la voie 0. Adapter le XDC avant de cibler une autre carte.
 
-## Suite du projet
+## ASIC full-chip implementation
 
-- [Suivi du flow ASIC](asic/README.md)
-- [Brouillon de la partie I et gabarit IEEE](report/part-1.md)
+The selected target is **IHP SG13G2**. The implementation scope includes the
+standard-cell core, 44 functional signal pads, core and I/O power/ground pads,
+bondpads, pad ring, core PDN, ESD-aware I/O integration review, physical
+verification, and GDSII export.
+
+- [ASIC status and overview](asic/README.md)
+- [IHP SG13G2 implementation workspace](asic/ihp_sg13g2/README.md)
+- [Proposed 44-signal pinout](asic/ihp_sg13g2/padframe/pinout.csv)
+
+The full-chip setup is a preparation baseline and has not yet been executed.
+The 10 ns clock target, output drive strength, supply-pad counts, and die/core
+geometry remain provisional until requirements and PDK checks are completed.
+
+## Existing project documentation
+
+- [ASIC flow tracking](asic/README.md)
+- [Part I — System specification and architecture](report/part-1.md)
