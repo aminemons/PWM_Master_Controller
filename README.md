@@ -48,7 +48,7 @@ Le test intégré tourne aussi sur build/pwm_generic_netlist.v.
 
 Chaque groupe de quatre interrupteurs règle un canal (rapport cyclique n/15, 1,04 kHz). LD0 à LD3 affichent les canaux et LD4 la sortie complémentaire du canal 0. BTN0 remet la démo à zéro.
 
-Deux versions du wrapper existent. `fpga/boolean/led_only/` pilote quatre LED et correspond aux photos du rapport. `fpga/boolean/` utilise le canal 3 pour un servomoteur (50 Hz, broche M14).
+Deux versions du wrapper existent. `fpga/boolean/led_only/` pilote quatre LED et correspond aux photos du rapport. `fpga/boolean/` utilise le canal 3 pour un servomoteur (50 Hz, broche M14). Pour la version LED, ajouter `-tclargs led_only` à la commande. Relevés à faire : [MEASUREMENTS.md](fpga/boolean/MEASUREMENTS.md).
 
 ## Démonstration FPGA
 

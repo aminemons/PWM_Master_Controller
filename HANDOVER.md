@@ -6,11 +6,11 @@ State of the project on 25 December 2026.
 
 | Item | File | State |
 | --- | --- | --- |
-| Report, team template | [PWM_Report.pdf](report/PWM_Report.pdf) | Complete draft, to be reviewed by each owner |
-| Report, single column | [PWM_Report_single_column.pdf](report/PWM_Report_single_column.pdf) | Same text; the course sheet asks for a single column |
-| Slides | [PWM_Slides.pdf](slides/PWM_Slides.pdf) | 13 slides, speaker shown on each |
+| **Report to submit** | [PWM_Report_single_column.pdf](report/PWM_Report_single_column.pdf) | Single column, as the course sheet asks. To be reviewed by each owner |
+| Report, team template | [PWM_Report.pdf](report/PWM_Report.pdf) | Same text in two columns |
+| Slides | [PWM_Slides.pdf](slides/PWM_Slides.pdf) | 13 slides, speaker shown on each; [speaker notes](slides/SPEAKER_NOTES.md) |
 | RTL and tests | `rtl/`, `tb/`, `run_sim.sh` | All tests pass |
-| FPGA demo | `fpga/boolean/` | LED demo seen on the board; servo version only simulated |
+| FPGA demo | `fpga/boolean/` | Demo with the LED version, which was seen on the board. The servo version is only simulated |
 | ASIC | PR 1, branch `asic/ihp-sg13g2-fullchip-prep` | Flow completes, signoff open |
 
 Part 1 as first written is kept in `report/part-1-latex/`.
@@ -19,24 +19,24 @@ Part 1 as first written is kept in `report/part-1-latex/`.
 
 | Owner | Task |
 | --- | --- |
-| Abdelouahab | Choose which report layout is submitted. Review the changes to Part 1: tools, the constraint-file risk and the title. |
-| Abdelouahab | Give Abdelfatah a management role. The evaluation gives 1 point per member for it, and the table in Section 2 shows none. |
+| Abdelouahab | Review the changes to Part 1: tools, the constraint-file risk and the title. |
+| Abdelouahab | Give Abdelfatah a management role. The evaluation gives 1 point per member for it, and the table in Section 2 shows none. The plan of 8 November had Git Manager for Abdelfatah and Designer Manager for Amine. |
 | Amine | Review Section 5 and be ready to explain `pwm_channel.v`. Merge PR 1 when Abdelfatah says it is ready. |
 | Karim | Review Section 6, which was written from the code, and check the spelling of the name on the title page. |
-| Omar | Review Sections 7 and 8. Add the full name. Export the Vivado utilization and timing reports. Measure frequency and dead-time with an oscilloscope or ILA. Decide which bitstream is shown. |
-| Abdelfatah | Review Section 9. Update the branch READMEs, which still say that the flow was not run. Fix the I/O delays, then look at the Magic reports. |
+| Omar | Review Sections 7 and 8. Add the full name. Build the LED version, export its utilization and timing reports, and fill in [MEASUREMENTS.md](fpga/boolean/MEASUREMENTS.md). |
+| Abdelfatah | Review Section 9. Update the branch READMEs, which still say that the flow was not run. Confirm with the path report that the 8 failing setup paths are on the read bus (`addr` to `rdata`), then relax the constraint or agree on a registered `rdata`. Then look at the Magic reports. |
 
 ## Rebuild
 
 ```bash
 bash run_sim.sh                                   # all RTL tests
 mkdir -p build && yosys -s synth.ys               # generic netlist
-vivado -mode batch -source fpga/boolean/build.tcl # bitstream
+vivado -mode batch -source fpga/boolean/build.tcl -tclargs led_only # demo bitstream
 make -C report && make -C report single           # both reports
 make -C slides                                    # slides
 ```
 
-Tested with Icarus Verilog 12.0, Yosys 0.52 and MiKTeX. The Vivado command was not run for this handover.
+Tested with Icarus Verilog 12.0, Yosys 0.52 and MiKTeX. The Vivado command was not run for this handover; the script was only checked outside Vivado.
 
 ## Demo
 
