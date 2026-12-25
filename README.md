@@ -2,13 +2,28 @@
 
 MNE303 · EDA pour circuits numériques
 
+Contrôleur PWM à quatre canaux : période et rapport cyclique sur 16 bits, modes front et centre, sortie complémentaire avec temps mort, interface registres 16 bits.
+
+**À lire en premier :** [passation (HANDOVER)](HANDOVER.md) · [rapport](report/PWM_Report.pdf) ([une colonne](report/PWM_Report_single_column.pdf)) · [présentation](slides/PWM_Slides.pdf)
+
+| Dossier | Contenu |
+| --- | --- |
+| rtl/ | Sources Verilog du contrôleur |
+| tb/ | Bancs de test auto-vérifiants |
+| fpga/boolean/ | Carte Boolean, celle de la démo |
+| fpga/ | Variante Arty A7-100 |
+| asic/ | Flow ASIC (travail en cours dans la PR 1) |
+| report/, slides/ | Rapport et présentation, sources LaTeX et PDF |
+| doc/ | Guide RTL et schéma |
+| validation/ | Résultats de simulation archivés |
+
 | Partie | RTL | Banc de test |
 | --- | --- | --- |
 | Amine Allab — datapath PWM | rtl/amine/pwm_channel.v, rtl/amine/pwm_prescaler.v | tb/tb_amine_datapath.sv |
 | Karim — logique de contrôle | rtl/karim/pwm_regif.v, rtl/karim/pwm_deadtime.v | tb/tb_karim_control.sv |
 | Intégration quatre canaux | rtl/pwm_master_controller.v | tb/tb_pwm_master_controller.sv |
 
-Le PDF dans doc/ contient la lecture du code, la carte des registres et la séquence de programmation. Le schéma fourni par l'équipe figure dans doc/schematic.pdf. La carte des registres reprend la convention du premier paquet RTL. Elle est à confirmer avec l'équipe avant de figer l'interface.
+Le PDF dans doc/ contient la lecture du code, la carte des registres et la séquence de programmation. Le schéma fourni par l'équipe figure dans doc/schematic.pdf.
 
 ## Simulation
 
@@ -16,7 +31,7 @@ Sous Bash avec Icarus Verilog dans le PATH, lancer depuis la racine du dossier e
 
     bash run_sim.sh
 
-Les trois bancs s'arrêtent au premier échec. Les traces Karim et intégration sont écrites dans build/. Pour générer aussi pwm_amine.vcd (environ 72 Mio), lancer bash run_sim.sh +waves.
+Le script lance en parallèle les trois bancs du contrôleur et celui de la carte Boolean, en une minute environ. Il échoue si un banc échoue. Les journaux et les traces sont écrits dans build/. Pour générer aussi pwm_amine.vcd (environ 72 Mio), lancer bash run_sim.sh +waves.
 
 Dans Vivado, ajouter les cinq fichiers .v situés dans rtl/ et ses sous-dossiers aux Design Sources. Le top est pwm_master_controller. Ajouter les trois .sv du dossier tb/ aux Simulation Sources, puis sélectionner un banc comme top de simulation et utiliser Run All. Répéter pour les autres bancs.
 
@@ -26,6 +41,14 @@ Dans Vivado, ajouter les cinq fichiers .v situés dans rtl/ et ses sous-dossiers
     yosys -s synth.ys
 
 Le test intégré tourne aussi sur build/pwm_generic_netlist.v.
+
+## Démonstration sur la carte Boolean
+
+    vivado -mode batch -source fpga/boolean/build.tcl
+
+Chaque groupe de quatre interrupteurs règle un canal (rapport cyclique n/15, 1,04 kHz). LD0 à LD3 affichent les canaux et LD4 la sortie complémentaire du canal 0. BTN0 remet la démo à zéro.
+
+Deux versions du wrapper existent. `fpga/boolean/led_only/` pilote quatre LED et correspond aux photos du rapport. `fpga/boolean/` utilise le canal 3 pour un servomoteur (50 Hz, broche M14).
 
 ## Démonstration FPGA
 

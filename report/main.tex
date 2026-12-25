@@ -1,0 +1,34 @@
+% Two-column build (default):  latexmk -pdf main.tex
+% Single-column build:         latexmk -pdf single.tex
+\ifdefined\singlecol
+\documentclass[10pt,a4paper]{extarticle}
+\else
+\documentclass[9pt,a4paper,twocolumn]{extarticle}
+\fi
+\input{preamble}
+\begin{document}
+\fronttitle{%
+\vspace{1.2cm}
+{\sffamily\color{navy}\fontsize{19}{25}\selectfont Design and Implementation of a Four-Channel PWM Controller: From RTL to GDSII\par}
+\vspace{0.6cm}
+{\sffamily\bfseries\small Berkane Abdelouahab \quad Allab Amine \quad Abed Abdelkarim \quad R.\ Omar \quad Kaboub Abdelfatah\par}
+\vspace{0.25cm}
+{\sffamily\scriptsize National School of Nanoscience and Nanotechnology (ENSNN), Algeria --- Master 2 Micro and Nanoelectronics\par
+Module MNE303, EDA for Digital Circuits --- supervised by Dr.\ M.\ Bakiri (CDTA)\par}
+\vspace{0.45cm}
+\begin{absbox}
+\textbf{\color{navy}Abstract.} This report presents a \textbf{four-channel PWM controller} taken from specification to FPGA prototype and to a first full-chip ASIC run. Each channel has a 16-bit period and duty cycle and an \textbf{edge-aligned or center-aligned} mode. Channel~0 also drives a \textbf{complementary output with programmable dead-time}, and all settings are written through a \textbf{16-bit register interface}. Three self-checking testbenches pass with 595,418, 811 and 132 checks, and the integration test passes again on the synthesized netlist. The controller runs on a Spartan-7 board, where the LED states agree with the simulated wrapper for every photographed switch setting. The ASIC flow in IHP SG13G2 completes with a clean LVS, while slow-corner setup timing and some design-rule reports remain open.
+
+\smallskip
+\textbf{\color{navy}Index Terms.} PWM, Verilog, register interface, dead-time, self-checking testbench, FPGA, IHP SG13G2, LibreLane, RTL-to-GDSII.
+\end{absbox}
+\vspace{0.5cm}}
+
+\input{sections/01_management}
+\input{sections/02_datapath}
+\input{sections/03_control}
+\input{sections/04_verification}
+\input{sections/05_fpga}
+\input{sections/06_asic}
+\input{sections/07_closing}
+\end{document}

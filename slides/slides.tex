@@ -1,0 +1,178 @@
+% Defence slides (15 min): latexmk -pdf slides.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,booktabs,array,graphicx,amsmath,tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,calc}
+\graphicspath{{../report/}}
+\definecolor{navy}{RGB}{0,33,71}
+\definecolor{teal}{RGB}{0,136,145}
+\definecolor{abstractbg}{RGB}{244,247,249}
+\newcommand{\ownt}[1]{{\bfseries\color{teal!80!black}#1}}
+\newcommand{\who}[1]{\hfill{\normalfont\footnotesize\itshape\color{teal!80!black}#1}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamerfont{frametitle}{size=\Large,series=\mdseries}
+\setbeamertemplate{frametitle}{\vspace{3mm}\insertframetitle\par\vspace{-1.5mm}{\color{teal}\rule{\textwidth}{0.7pt}}}
+\setbeamertemplate{footline}{\hspace{8mm}\colorbox{teal}{\color{white}\sffamily\bfseries\scriptsize\,\insertframenumber\,}\hspace{2mm}{\scriptsize\itshape PWM team, ENSNN}\hfill{\scriptsize Four-Channel PWM Controller, MNE303\hspace{8mm}}\vspace{3mm}}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\begin{document}
+
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]\fill[teal] (current page.north west) rectangle ([xshift=5mm]current page.south west);\end{tikzpicture}
+\vspace{12mm}\hspace*{6mm}\begin{minipage}{0.88\textwidth}
+{\fontsize{22}{28}\selectfont\color{navy}Four-Channel PWM Controller\\From RTL to GDSII\par}\vspace{8mm}
+{\small\bfseries Berkane Abdelouahab, Allab Amine, Abed Abdelkarim, R.\ Omar, \mbox{Kaboub Abdelfatah}\par}\vspace{3mm}
+{\small MNE303, EDA for Digital Circuits. Supervised by Dr.\ M.\ Bakiri\par
+National School of Nanoscience and Nanotechnology (ENSNN)\par}
+\end{minipage}
+\end{frame}
+
+\begin{frame}{The controller covers every requirement of theme P5 \who{Abdelouahab}}
+\centering\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Requirement} & \textbf{Our design}\\\midrule
+Four independent channels, at least 8 bits & Four channels, 16-bit period and duty\\
+Edge- and center-aligned modes & Selected per channel in CTRL\\
+Complementary pair with dead-time & Channel 0, 0 to 255 clock cycles\\
+Small register interface & 12 registers, 16-bit data, 4-bit address\\
+Single system clock & One clock; the prescaler is a clock enable\\
+FPGA demo dimming LEDs & Boolean board, Spartan-7, 100 MHz\\
+Open-source ASIC flow & IHP SG13G2 with LibreLane\\\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Each stage has one owner and one output \who{Abdelouahab}}
+\centering\resizebox{!}{0.72\textheight}{\input{../report/figures/fig_flow}}
+\end{frame}
+
+\begin{frame}{One register block configures the prescaler and four channels \who{Abdelouahab}}
+\centering\resizebox{!}{0.75\textheight}{\input{../report/figures/fig_architecture}}
+\end{frame}
+
+\begin{frame}{Datapath: a channel is a counter and a comparator \who{Amine}}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}\resizebox{\linewidth}{!}{\input{../report/figures/fig_channel}}\end{column}
+\begin{column}{0.40\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\item The prescaler gives one tick every $S+1$ cycles
+\item All flip-flops stay on the same clock
+\item The output is registered, so it has no glitches
+\item 0\,\% and 100\,\% are exact, without narrow pulses
+\item 18 flip-flops per channel
+\end{itemize}\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Center alignment keeps the duty cycle and halves the frequency \who{Amine}}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}\resizebox{\linewidth}{!}{\input{../report/figures/waves_align}}\\[2mm]
+{\footnotesize RTL simulation, $P=8$, $D=3$. Numbers: counter value.}\end{column}
+\begin{column}{0.36\textwidth}
+\[f_{\text{edge}}=\frac{f_{\text{clk}}}{(S+1)P}\]
+\[f_{\text{center}}=\tfrac12 f_{\text{edge}},\quad \text{duty}=\frac DP\]
+\footnotesize 100 MHz, $S=9$, $P=1000$, $D=250$:\\10 kHz or 5 kHz, 25\,\% in both modes
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Control: 12 registers, all outputs disabled after reset \who{Karim}}
+\centering\footnotesize\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Address} & \textbf{Register} & \textbf{Fields} & \textbf{Reset}\\\midrule
+0x0 & CTRL & [0] global, [1] complementary, [7:4] channel enables, [11:8] center modes & 0\\
+0x1 & PRESCALE & divider minus one & 0\\
+0x2 & DEAD\_TIME & [7:0] clock cycles & 0\\
+0x3 & STATUS & live output levels, read-only & 0\\
+0x4--0x7 & PERIOD0--3 & ticks per frame & 1\\
+0x8--0xB & DUTY0--3 & high ticks & 0\\\bottomrule
+\end{tabular}
+\vspace{5mm}
+
+\normalsize\textbf{\color{navy}Programming order:} CTRL = 0, wait two clock edges, write all parameters, write CTRL last
+\end{frame}
+
+\begin{frame}{Dead-time: both outputs are low around every transition \who{Karim}}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}\resizebox{\linewidth}{!}{\input{../report/figures/fig_deadtime}}\\[3mm]
+\resizebox{0.95\linewidth}{!}{\input{../report/figures/waves_deadtime}}\end{column}
+\begin{column}{0.36\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\item Counted in clock cycles: 0 to 2.55~\textmu s at 100 MHz
+\item A new request restarts the delay
+\item $P=10$, $D=5$, delay 2:\\3 high, 3 low, 4 blanked
+\item Pulses not longer than the delay disappear
+\end{itemize}\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{All self-checking tests pass at RTL and gate level \who{Omar}}
+\centering\begin{tabular}{@{}lrl@{}}\toprule
+\textbf{Test} & \textbf{Checks} & \textbf{What it proves}\\\midrule
+Datapath & 595,418 & every tick against a computed reference\\
+Control logic & 811 & decoding, reset, delays of 0, 1, 2, 255\\
+Complete controller & 132 & four channels through the external ports\\
+Gate-level netlist & 132 & synthesis keeps the behavior\\
+Board wrapper & 83 & switches, LEDs and servo pulse\\\bottomrule
+\end{tabular}
+\vspace{5mm}
+
+One command runs the RTL tests: \texttt{bash run\_sim.sh}
+\end{frame}
+
+\begin{frame}{On the board, the LEDs match the simulation \who{Omar}}
+\centering\includegraphics[width=0.74\textwidth]{figures/board_660F.jpg}\\[1mm]
+{\footnotesize SW = 0x660F: LD0 100\,\%, LD2 and LD3 40\,\%, LD1 off, complementary LD4 off}\\[2.5mm]
+\includegraphics[width=0.50\textwidth]{figures/board_0003.jpg}\\[1mm]
+{\footnotesize SW[3:0] = 3: LD0 20\,\% and its complement LD4 80\,\%}
+\end{frame}
+
+\begin{frame}{Live demo \who{Omar}}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}\centering\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Action} & \textbf{Expected}\\\midrule
+All switches off & only LD4 lit\\
+SW0--SW3 up one by one & LD0 brighter, LD4 dimmer\\
+SW0--SW3 all on & LD0 full, LD4 off\\
+SW4--SW7 & LD1 changes alone\\
+SW8--SW11 & LD2 changes alone\\
+Hold BTN0 & all outputs off\\\bottomrule
+\end{tabular}\end{column}
+\begin{column}{0.36\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\item Tick 1~\textmu s, period 960 ticks, 1.04 kHz
+\item Duty cycle $n/15$ from four switches
+\item Dead-time 100 ns
+\item Channel 3: LED or servo, depending on the bitstream
+\end{itemize}\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The full-chip ASIC flow completes; signoff is still open \who{Abdelfatah}}
+\begin{columns}[t]
+\begin{column}{0.47\textwidth}\textbf{\color{teal!80!black}Passed}\begin{itemize}\setlength\itemsep{4pt}
+\item 83 of 83 LibreLane stages, IHP SG13G2
+\item 44 signal pads and 8 supply pads
+\item LVS, antenna, routing DRC
+\item KLayout DRC with the IHP minimum rules
+\item Register-to-register slack $+2.93$ ns at 100 MHz, slow corner; no hold violations
+\end{itemize}\end{column}
+\begin{column}{0.47\textwidth}\textbf{\color{navy}Open}\begin{itemize}\setlength\itemsep{4pt}
+\item Slow-corner setup slack $-0.35$ ns on 8 paths; I/O delays are provisional
+\item 312 recommended-rule items on the pads (556 before the new bondpad)
+\item Magic: 2,441 DRC errors and 15,378 overlap reports, cause not yet identified
+\end{itemize}\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The IP works in simulation and on the board; three steps remain \who{all}}
+\begin{enumerate}\setlength\itemsep{8pt}
+\item Measure frequency, duty cycle and dead-time with an oscilloscope
+\item Add the Vivado utilization and timing reports
+\item Fix the I/O constraints and resolve the open ASIC checks
+\end{enumerate}
+\vspace{4mm}
+\textbf{\color{navy}Most useful extension:} shadow registers, so that new settings start at the end of a frame
+\vspace{6mm}
+
+{\small Repository: \texttt{github.com/aminemons/PWM\_Master\_Controller}}
+\end{frame}
+\end{document}

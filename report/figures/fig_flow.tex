@@ -1,4 +1,4 @@
-% !TEX root = main.tex
+% !TEX root = ../main.tex
 \begin{tikzpicture}[
   font=\sffamily\fontsize{7.4}{8.8}\selectfont,
   arr/.style={-{Stealth[length=5pt,width=4.5pt]},line width=1.1pt,color=teal},
@@ -30,16 +30,16 @@
  \ownt{Owner: R.\,Omar (Test Manager)}\\[2pt]
  $\bullet$ {\tt tb\_amine\_datapath.sv}: 595,418 checks\\
  $\bullet$ {\tt tb\_karim\_control.sv}: 811 checks; integration tb: 132 checks\\
- $\bullet$ Icarus Verilog 11.0, {\tt bash run\_sim.sh}\\
- $\bullet$ Yosys 0.71 check, gate-level re-run (132 checks)}
+ $\bullet$ Icarus Verilog, {\tt bash run\_sim.sh}; board wrapper tb\\
+ $\bullet$ Yosys netlist, gate-level re-run (132 checks)}
 \stg{0}{-5.0}{4a\; FPGA prototype}{2.7}{%
  \ownt{Owner: R.\,Omar}\\[2pt]
  $\bullet$ wrapper: 2-FF sync of the 16 switches, configuration written after reset\\
  $\bullet$ Vivado, Boolean board (Spartan-7, 100 MHz), XDC\\
- \textit{Output:} LED dimming demo, utilisation and timing reports}
+ \textit{Output:} LED dimming demo, board photographs}
 \stg{6.5}{-5.0}{4b\; ASIC implementation}{2.7}{%
  \ownt{Owner: K.\,Abdelfatah}\\[2pt]
- $\bullet$ Yosys, OpenROAD/OpenLane, open PDK\\
+ $\bullet$ LibreLane (Yosys, OpenROAD), IHP SG13G2\\
  $\bullet$ floorplan, placement, CTS, routing\\
  $\bullet$ setup/hold slack, area, power, DRC/LVS\\
  \textit{Output:} final GDS}
@@ -66,5 +66,5 @@
 \node[lab,anchor=south] at (12.6,0.5) {tests fail: fix the RTL, re-run {\tt run\_sim.sh}};
 % git bar
 \draw[teal,fill=abstractbg,rounded corners=2pt,line width=0.7pt] (0,-9.4) rectangle (18.7,-10.2);
-\node[align=center,font=\sffamily\fontsize{7.2}{8.6}\selectfont] at (9.35,-9.8) {\textbf{\color{navy}Git repository} (owner: Amine Allab) --- {\tt rtl/, tb/, doc/, run\_sim.sh, synth.ys} --- regular pushes and checkpoints led by the Project Manager};
+\node[align=center,font=\sffamily\fontsize{7.2}{8.6}\selectfont] at (9.35,-9.8) {\textbf{\color{navy}Git repository} (owner: Amine Allab) --- {\tt rtl/, tb/, fpga/, asic/, report/, doc/} --- regular pushes and checkpoints led by the Project Manager};
 \end{tikzpicture}

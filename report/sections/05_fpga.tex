@@ -1,0 +1,41 @@
+% !TEX root = ../main.tex
+\section{FPGA Prototype}\label{sec:fpga}
+\owner{Owner: R.\ Omar --- board files and photographs supplied by B.\ Abdelouahab}
+The prototype uses a RealDigital Boolean board with a Spartan-7 XC7S50 and a 100~MHz oscillator. The wrapper \code{pwm_boolean_led_top} replaces the bus master: it synchronizes the reset button and the 16 switches, writes the registers after reset in the prescribed order, and rewrites the duty values when a switch changes.
+
+The prescaler is set to 99, which gives a tick of 1~\textmu s, and the dead-time to 10 cycles (100~ns). Each group of four switches sets one channel. For the LEDs, the period is 960 ticks (1.04~kHz) and the duty value is 64 times the switch value $n$, so that the duty cycle is $n/15$. LD0 to LD3 show \code{pwm_out} and LD4 shows \code{pwm0_n}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/board_660F.jpg}\\[1pt]{\footnotesize (a) SW = 0x660F}\\[5pt]
+\begin{minipage}[t]{0.565\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/board_0003.jpg}\\[1pt]{\footnotesize (b) SW[3:0] = 3}\end{minipage}\hspace{0.01\textwidth}%
+\begin{minipage}[t]{0.345\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/board_0007.jpg}\\[1pt]{\footnotesize (c) SW[3:0] = 7}\end{minipage}
+\caption{Controller running on the Boolean board. In (a) LD0 is at 100\,\%, LD2 and LD3 are at 40\,\%, and LD1 and the complementary output LD4 are off. In (b) and (c) LD0 and LD4 are both lit, since they share the period.}\label{fig:board}
+\end{figure*}
+
+\begin{table}[h]
+\caption{Photographed settings and simulated duty cycles (\%)}\label{tab:board}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}l*{5}{>{\centering\arraybackslash}X}l@{}}
+\toprule
+\textbf{Switches on} & \textbf{LD0} & \textbf{LD1} & \textbf{LD2} & \textbf{LD3} & \textbf{LD4} & \textbf{Lit on board}\\
+\midrule
+0, 1 & 20.0 & 0 & 0 & 0 & 80.0 & LD0, LD4\\
+1, 2 & 40.0 & 0 & 0 & 0 & 60.0 & LD0, LD4\\
+3 & 53.3 & 0 & 0 & 0 & 46.7 & LD0, LD4\\
+0, 1, 2 & 46.7 & 0 & 0 & 0 & 53.3 & LD0, LD4\\
+0--3 & 100 & 0 & 0 & 0 & 0 & LD0\\
+0--3, 13, 14 & 100 & 0 & 0 & 40.0 & 0 & LD0, LD3\\
+0--3, 9, 10, 13, 14 & 100 & 0 & 40.0 & 40.0 & 0 & LD0, LD2, LD3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Fig.~\ref{fig:board} and Table~\ref{tab:board} compare the board with a simulation of the wrapper. In all photographed settings the lit LEDs are exactly those with a nonzero simulated duty cycle; switches outside the picture are taken as off. The photographs show which outputs are active; they are not a measurement of frequency, duty cycle or dead-time, for which an oscilloscope or a logic analyzer is needed.
+
+The photographs agree with the LED version of the wrapper (\code{fpga/boolean/led_only}): in (a), LD3 is as bright as LD2. In the current version, channel~3 drives a servo connector instead and LD3 would be on for only 6.9\,\% of the time. It is programmed with a period of 20~ms and a pulse of $1000+64n$~\textmu s. The simulated pulse is 1.000, 1.384 and 1.960~ms for $n=0$, 6 and 15. This version has not yet been documented on the board.
+
+A Yosys synthesis for the 7-series family estimates 545 look-up tables and 304 flip-flops for the current wrapper with the controller, which is below 2\,\% of the XC7S50. The wrapper writes constant values to some registers, whose unused bits are removed. These are estimates; the final values are those of the Vivado utilization and timing reports.

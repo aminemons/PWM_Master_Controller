@@ -1,0 +1,31 @@
+% !TEX root = ../main.tex
+\section{ASIC Implementation}\label{sec:asic}
+\owner{Owner: K.\ Abdelfatah --- results from the branch \texttt{asic/ihp-sg13g2-fullchip-prep}}
+The controller is implemented as a full chip in the open 130~nm process IHP SG13G2 with the LibreLane \emph{Chip} flow. The parallel interface is kept, which requires 44 signal pads (23 inputs and 21 outputs), and 8 supply pads are added. The chip top contains the pads and a reset synchronizer; the RTL is the same as on the FPGA. The clock target is 10~ns.
+
+\begin{table}[h]
+\caption{Results of the full-chip run of 23 December 2026}\label{tab:asic}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Check} & \textbf{Result}\\
+\midrule
+LibreLane flow & 83 of 83 stages\\
+LVS (Netgen) & pass\\
+Antenna & pass\\
+Detailed-routing DRC & 0 errors\\
+KLayout DRC, IHP minimum rules & pass\\
+Hold violations & 0\\
+Setup slack, slow corner, register to register & $+2.93$~ns\\
+\midrule
+Setup slack, slow corner, all paths & $-0.35$~ns (8 paths)\\
+KLayout DRC, with recommended rules & 312 items, pads only\\
+Magic DRC & 2,441 errors\\
+Magic illegal overlaps & 15,378\\
+Maximum fanout & 1 violation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:asic} lists the recorded results. The lower part contains the open points. Paths between registers meet the 100~MHz target with margin even in the slow corner (1.08~V, 125~\textdegree C). The eight failing paths therefore involve the chip inputs or outputs, where the result depends on the assumed external delays and on the pad drivers. These constraints are provisional. An experimental bondpad starting at Metal~3 reduced the recommended-rule items from 556 to 312. The cause of the Magic reports has not been identified yet. The layout is thus a complete first iteration, but it is not signed off for fabrication.

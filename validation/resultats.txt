@@ -11,3 +11,14 @@ Found and reported 0 problems.
 Simulation intégrée de la netlist générique / Icarus Verilog 11.0
 VCD info: dumpfile pwm_top.vcd opened for output.
 PASS top checks=132
+
+Vérification du 25 décembre 2026 / Icarus Verilog 12.0, Yosys 0.52
+PASS Amine datapath checks=595418
+PASS Karim control checks=811
+PASS top checks=132
+PASS top checks=132 (netlist générique)
+PASS boolean wrapper checks=41 (version LED)
+PASS boolean wrapper checks=33 (version servo)
+PASS servo n=0 pulse=1.000 ms period=20.0 ms checks=3
+PASS servo n=6 pulse=1.384 ms period=20.0 ms checks=3
+PASS servo n=15 pulse=1.960 ms period=20.0 ms checks=3

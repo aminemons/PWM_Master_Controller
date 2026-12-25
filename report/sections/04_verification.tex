@@ -1,0 +1,27 @@
+% !TEX root = ../main.tex
+\section{Integration and Verification}\label{sec:verif}
+\owner{Top level: B.\ Abdelouahab --- Test Manager: R.\ Omar}
+The top level \code{pwm_master_controller} connects the register interface, the prescaler, four channels and the dead-time unit. It adds only the AND of the global and channel enables, and it disables the complementary pair if $P_0=0$. Channels 1 to 3 go directly to the outputs; channel~0 passes through the dead-time unit and is one clock cycle later.
+
+The integration testbench uses only the external ports. It programs four different channels, counts the high cycles in both modes, and checks the complementary pair, STATUS, the enables and the reset. The same test is repeated on the gate-level netlist from Yosys. Table~\ref{tab:tests} summarizes the results, which were reproduced for this report with Icarus Verilog 12.0 and Yosys 0.52; the archived team run used versions 11.0 and 0.71 and gave the same counts.
+
+\begin{table}[h]
+\caption{Verification results}\label{tab:tests}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrl@{}}
+\toprule
+\textbf{Test} & \textbf{Checks} & \textbf{Result}\\
+\midrule
+Datapath, RTL & 595,418 & pass\\
+Control logic, RTL & 811 & pass\\
+Complete controller, RTL & 132 & pass\\
+Complete controller, gate level & 132 & pass\\
+Board wrapper, LED version & 41 & pass\\
+Board wrapper, servo version & 33 & pass\\
+Servo pulse, 3 positions & 9 & pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Synthesis reports no latches and no structural problems. The controller has 262 flip-flops: 162 in the register interface, 72 in the four channels, 16 in the prescaler and 12 in the dead-time unit.

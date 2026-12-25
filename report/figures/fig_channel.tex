@@ -1,0 +1,24 @@
+% !TEX root = ../main.tex
+\begin{tikzpicture}[
+  font=\sffamily\fontsize{6.6}{7.6}\selectfont,
+  b/.style={draw=navy,fill=teal!8,rounded corners=2pt,line width=0.6pt,align=center,inner sep=3pt},
+  s/.style={-{Stealth[length=4pt,width=3pt]},line width=0.6pt,color=navy},
+  l/.style={font=\ttfamily\fontsize{6}{7}\selectfont,text=navy,inner sep=1pt}]
+\node[b,minimum width=2.0cm,minimum height=1.1cm] (cnt) at (0,0) {\textbf{position counter}\\count (16 b)\\down (1 b)};
+\node[b,minimum width=2.0cm,minimum height=0.8cm] (nxt) at (0,1.75) {\textbf{next position}\\wrap / hold / reverse};
+\node[b,minimum width=1.7cm] (thr) at (0.15,-1.55) {\textbf{threshold}\\period $-$ duty};
+\node[b,minimum width=2.1cm,minimum height=2.3cm] (cmp) at (3.05,-0.45) {\textbf{compare}\\[2pt]duty $=0$: 0\\duty $\ge$ period: 1\\center: count $\ge$ thr\\edge: count $<$ duty};
+\node[b,minimum width=0.95cm,minimum height=0.9cm] (ff) at (5.25,-0.45) {\textbf{pwm}\\FF};
+\draw[s] (cnt.east) -- (cnt.east -| cmp.west);
+\draw[s] (thr.east) -- (thr.east -| cmp.west);
+\draw[s] (cmp) -- (ff);
+\draw[s] (ff.east) -- ++(0.55,0) node[l,above,pos=0.6] {pwm};
+\draw[s] ([xshift=-3mm]cnt.north) -- ([xshift=-3mm]nxt.south);
+\draw[s] ([xshift=3mm]nxt.south) -- ([xshift=3mm]cnt.north);
+\draw[s] (-2.35,1.75) node[l,above right] {period} -- (nxt.west);
+\draw[s] (-2.35,-1.55) node[l,above right] {duty, period} -- (thr.west);
+\draw[s] (3.05,1.75) node[l,above] {center\_mode} -- (cmp.north);
+\draw[s] (3.05,1.45) -- (nxt.east |- 0,1.45);
+\draw[s] (5.25,1.0) node[l,above] {tick, en} -- (ff.north);
+\draw[s] (-2.35,0) node[l,above right] {tick, en} -- (cnt.west);
+\end{tikzpicture}

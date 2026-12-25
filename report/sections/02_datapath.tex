@@ -1,0 +1,30 @@
+% !TEX root = ../main.tex
+\section{PWM Datapath}\label{sec:datapath}
+\owner{Author: A.\ Allab --- \texttt{pwm\_prescaler.v}, \texttt{pwm\_channel.v}, \texttt{tb\_amine\_datapath.sv}}
+The datapath turns the programmed numbers into a waveform. A shared prescaler sets the time step, and four identical channels count these steps and compare the count with the duty value.
+
+\subsection{Prescaler}
+The prescaler counts clock cycles and raises \code{tick} when the count reaches $S=\mathrm{PRESCALE}$, so that one tick occurs every $S+1$ cycles. With $S=0$ the tick is permanently high; the largest divider is 65,536. The tick is a \emph{clock enable} and not a new clock: every flip-flop stays on \code{clk}, which avoids clock-domain crossings on the FPGA and a second clock tree in the ASIC. The comparison is written \code{count >= prescale} instead of an equality, so the counter recovers immediately if a smaller divider is written while it is running.
+
+\subsection{Channel}
+Fig.~\ref{fig:channel} shows one channel. It contains 18 flip-flops: a 16-bit counter, one direction bit and the registered output. The output is registered so that \code{pwm} cannot glitch while the comparator settles.
+
+\begin{figure}[h]
+\centering
+\resizebox{\ifdefined\singlecol 0.62\else 1\fi\columnwidth}{!}{\input{figures/fig_channel}}
+\caption{Structure of one channel (\code{pwm_channel}). The current count is compared before the counter advances; all registers update only on a tick.}\label{fig:channel}
+\end{figure}
+
+In \textbf{edge-aligned} mode the counter runs from 0 to $P-1$ and returns to 0. The output is high while the count is below $D$, which gives $D$ high ticks at the start of a frame of $P$ ticks. In \textbf{center-aligned} mode the counter runs up and down, and each end value is held for two ticks. The output is high while the count is at least $P-D$. This places $2D$ high ticks in the middle of a frame of $2P$ ticks, so the duty cycle is the same and the frequency is halved, as in~(\ref{eq:fcenter}). Fig.~\ref{fig:align} compares both modes.
+
+\begin{figure}[h]
+\centering
+\resizebox{\ifdefined\singlecol 0.62\else 1\fi\columnwidth}{!}{\input{figures/waves_align}}
+\caption{Simulated outputs for $P=8$, $D=3$ in both modes. The numbers are the counter values used by the comparator. Both outputs are high for 37.5\,\% of the time.}\label{fig:align}
+\end{figure}
+
+\subsection{Limit cases}
+The extreme values are handled before the normal comparison. $D=0$ gives a constant 0, and $D\ge P$ gives a constant 1 without a narrow pulse at the end of the frame. $P=0$ or a disabled channel clears the counter and the output. The center threshold $P-D$ therefore never underflows when it is used.
+
+\subsection{Unit test}
+The testbench computes the expected output from the phase in the frame and compares it at every tick. It covers all periods from 0 to 12 with all duty values from 0 to $P+2$ in both modes, and two 16-bit cases with $P=65{,}535$. It also checks the pause without tick, the disabled channel, the asynchronous reset and the dividers 1, 2, 8 and 65,536. All 595,418 checks pass.

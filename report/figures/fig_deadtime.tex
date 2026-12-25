@@ -1,0 +1,16 @@
+% !TEX root = ../main.tex
+\begin{tikzpicture}[
+  font=\sffamily\fontsize{6.6}{7.6}\selectfont,
+  st/.style={draw=navy,fill=teal!8,rounded corners=7pt,line width=0.6pt,align=center,minimum width=1.9cm,minimum height=1.0cm},
+  t/.style={-{Stealth[length=4pt,width=3pt]},line width=0.6pt,color=navy},
+  l/.style={font=\sffamily\fontsize{6}{7}\selectfont,text=navy,align=center,inner sep=2pt}]
+\node[st] (off) at (0,0) {\textbf{OFF}\\valid $=0$\\both outputs 0};
+\node[st] (bl) at (3.2,0) {\textbf{BLANK}\\remaining $>0$\\both outputs 0};
+\node[st] (dr) at (6.4,0) {\textbf{DRIVE}\\hi $=$ pending\\lo $=\overline{\mathrm{pending}}$};
+\draw[t] (-1.5,0) -- node[l,above]{reset} (off);
+\draw[t] (off) -- node[l,above]{request} (bl);
+\draw[t] ([yshift=2mm]bl.east) -- node[l,above]{delay over} ([yshift=2mm]dr.west);
+\draw[t] ([yshift=-2mm]dr.west) -- node[l,below]{pwm\_in\\changes} ([yshift=-2mm]bl.east);
+\draw[t] (bl.110) to[out=110,in=70,looseness=4] node[l,above]{decrement; reload if pwm\_in changes} (bl.70);
+\draw[t] (off.south) |- node[l,above,pos=0.75]{dead\_time $=0$: direct} ++(3.2,-0.65) -| (dr.south);
+\end{tikzpicture}

@@ -1,0 +1,52 @@
+% !TEX root = ../main.tex
+\section{Control Logic}\label{sec:control}
+\owner{Author: Karim (A.\ Abdelkarim) --- \texttt{pwm\_regif.v}, \texttt{pwm\_deadtime.v}, \texttt{tb\_karim\_control.sv}}
+The control logic stores the configuration and protects the complementary outputs of channel~0.
+
+\subsection{Register interface}
+A write takes place on the rising clock edge when \code{we} is high. The 4-bit address selects one 16-bit word of Table~\ref{tab:regs}. Reading is combinational: \code{rdata} follows \code{addr} without a clock edge and does not depend on \code{we}.
+
+\begin{table}[h]
+\caption{Register map}\label{tab:regs}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Addr.} & \textbf{Register} & \textbf{Fields} & \textbf{Reset}\\
+\midrule
+0x0 & CTRL & [0] global enable, [1] complementary enable, [7:4] channel enables, [11:8] center modes & 0\\
+0x1 & PRESCALE & [15:0] divider minus one & 0\\
+0x2 & DEAD\_TIME & [7:0] clock cycles & 0\\
+0x3 & STATUS & [3:0] \texttt{pwm\_out}, [4] \texttt{pwm0\_n}; read-only & 0\\
+0x4--0x7 & PERIOD0--3 & [15:0] ticks & 1\\
+0x8--0xB & DUTY0--3 & [15:0] ticks & 0\\
+0xC--0xF & reserved & writes ignored & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Unused bits read as zero. After reset everything is disabled, and the periods start at 1 so that no channel begins with the special value 0. STATUS returns the output levels themselves and not the requested values, which allows software to see the effect of the dead-time. A channel runs only if both the global enable and its own enable are set. For example, \texttt{CTRL = 0x0221} starts channel~1 in center-aligned mode.
+
+The registers drive the blocks directly, without shadow registers. A write during a frame is therefore effective at once and can change the width of the current pulse. The programming order of Section~\ref{sec:spec} avoids this.
+
+\subsection{Dead-time unit}
+In a half bridge the two switches must never conduct together. The unit receives the raw signal of channel~0 and drives \code{pwm_out[0]} and \code{pwm0_n} so that both are low for a programmable time around every transition. Fig.~\ref{fig:dtfsm} shows its behavior.
+
+\begin{figure}[h]
+\centering
+\resizebox{\ifdefined\singlecol 0.7\else 1\fi\columnwidth}{!}{\input{figures/fig_deadtime}}
+\caption{Behavior of the dead-time unit in complementary mode. The state is held in the registers \code{valid}, \code{pending} and \code{remaining}. Clearing the enable returns to OFF from any state.}\label{fig:dtfsm}
+\end{figure}
+
+When the request changes, the active output is switched off at the next clock edge and the counter is loaded with DEAD\_TIME. The other output is switched on when the delay is over. If the request changes again during the delay, the delay restarts. The dead-time is counted in system clock cycles and not in ticks, so it does not depend on the prescaler: at 100~MHz it can be set from 0 to 2.55~\textmu s in steps of 10~ns.
+
+\begin{figure}[h]
+\centering
+\resizebox{\ifdefined\singlecol 0.62\else 1\fi\columnwidth}{!}{\input{figures/waves_deadtime}}
+\caption{Simulated complementary pair for $P=10$, $D=5$, a dead-time of 2 and one tick per clock cycle. Both outputs are low in the shaded cycles.}\label{fig:dtwave}
+\end{figure}
+
+Fig.~\ref{fig:dtwave} shows the result. Each output loses the dead-time from its high time: of 10 cycles, 3 remain for each output and 4 are blanked. Two consequences follow for the user. A pulse that is not longer than the dead-time disappears, and a dead-time of 0 switches both outputs on the same edge, which is acceptable for logic signals but not for a power stage. If complementary mode is off, the unit only registers the raw signal and keeps \code{pwm0_n} low.
+
+\subsection{Unit test}
+The testbench checks reset values, field decoding, masking of unused bits, writes to STATUS and to reserved addresses, and the direct view of the output levels. The dead-time unit is checked cycle by cycle for delays of 0, 1, 2 and 255, including a request that changes during the delay. A monitor stops the simulation if both outputs are ever high together. All 811 checks pass.

@@ -12,9 +12,11 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{titlesec}
+\usepackage{needspace}
+\newcommand{\sectionbreak}{\Needspace{8\baselineskip}}
 \usepackage{fancyhdr}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,fit,positioning,calc}
+\usetikzlibrary{arrows.meta,fit,positioning,calc,shapes.geometric}
 \usepackage[most]{tcolorbox}
 \usepackage[colorlinks=true,linkcolor=navy,citecolor=teal,urlcolor=teal]{hyperref}
 
@@ -30,7 +32,7 @@
 \sloppy
 
 % ---- headings (BO style: sans, navy, teal rule)
-\titleformat{\section}{\sffamily\bfseries\large\color{navy}}{\thesection.}{0.6em}{}[\vspace{-0.3em}{\color{teal}\titlerule[0.7pt]}]
+\titleformat{\section}{\sffamily\bfseries\large\color{navy}}{\thesection.}{0.6em}{}[\nopagebreak\vspace{-0.15em}{\color{teal}\titlerule[0.7pt]}]
 \titlespacing*{\section}{0pt}{1.6ex plus 0.5ex}{1.2ex}
 \titleformat{\subsection}{\sffamily\bfseries\normalsize\color{navy}}{\thesubsection}{0.6em}{}
 \titlespacing*{\subsection}{0pt}{1.2ex plus 0.4ex}{0.6ex}
@@ -58,8 +60,15 @@
 \fancyhead[L]{\ifnum\value{page}=1
 \begin{tikzpicture}[remember picture,overlay]
  \fill[teal] ([xshift=0cm,yshift=-0.9cm]current page.north west) rectangle ++(0.42cm,-5.4cm);
- \node[rotate=90,text=white,font=\sffamily\bfseries\fontsize{5.5}{6}\selectfont] at ([xshift=0.21cm,yshift=-3.6cm]current page.north west) {DIGITAL IC DESIGN \,$\cdot$\, PROJECT MANAGEMENT};
+ \node[rotate=90,text=white,font=\sffamily\bfseries\fontsize{5.5}{6}\selectfont] at ([xshift=0.21cm,yshift=-3.6cm]current page.north west) {DIGITAL IC DESIGN \,$\cdot$\, RTL TO GDSII};
 \end{tikzpicture}\fi}
-\fancyfoot[L]{\raisebox{-0.1ex}{\colorbox{teal}{\textcolor{white}{\sffamily\bfseries\footnotesize\,\thepage\,}}}\hspace{0.6em}{\sffamily\itshape\scriptsize Berkane \& PWM team \textbar\ ENSNN}}
-\fancyfoot[R]{\sffamily\scriptsize Four-Channel PWM Controller --- Project Management}
+\fancyfoot[L]{\raisebox{-0.1ex}{\colorbox{teal}{\textcolor{white}{\sffamily\bfseries\footnotesize\,\thepage\,}}}\hspace{0.6em}{\sffamily\itshape\scriptsize PWM team \textbar\ ENSNN}}
+\fancyfoot[R]{\sffamily\scriptsize Four-Channel PWM Controller --- MNE303}
+% ---- owner line under a section title
+\newcommand{\owner}[1]{{\noindent\raggedright\sffamily\itshape\footnotesize\color{teal!80!black}#1\par}\smallskip}
 \newcommand{\ownt}[1]{{\bfseries\color{teal!80!black}#1}}
+
+% ---- title block: spans both columns, or plain in the single-column build
+\makeatletter
+\newcommand{\fronttitle}[1]{\ifdefined\singlecol\begingroup\setlength{\parindent}{0pt}#1\par\endgroup\else\twocolumn[{\begin{@twocolumnfalse}#1\end{@twocolumnfalse}}]\fi}
+\makeatother

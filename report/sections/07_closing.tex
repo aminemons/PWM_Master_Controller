@@ -1,0 +1,29 @@
+% !TEX root = ../main.tex
+\section{Problems and Risks}
+\begin{itemize}
+\item \textbf{Interface drift.} Register map and ports were frozen early, and each block was tested against them.
+\item \textbf{Reconfiguration during a frame.} Registers feed the blocks directly. The programming order disables the controller first; the demo rewrites the duty values while running, so one frame can be irregular after a switch change.
+\item \textbf{Dead-time.} Pulses shorter than the dead-time vanish, and a dead-time of 0 gives no protection. Both cases are tested and documented.
+\item \textbf{Switch update in the demo.} If a second switch edge arrives within a window of 4 clock cycles (40~ns) during the update, the wrapper stores the new switch value without writing the duty register, and the LED keeps the old value until the next change. This was reproduced in simulation. Storing the switch value at the first duty write instead of the last write removes the problem; the controller is not affected.
+\item \textbf{Constraint file.} The first version mapped 5 of 16 switches. All 16 are now mapped, and the pin names of the switches, LEDs and reset button agree with those printed on the board.
+\item \textbf{ASIC timing.} Input and output delays must be fixed before the slow-corner setup result is final.
+\end{itemize}
+
+\section{Contribution of Each Member}
+\begingroup\raggedright
+\begin{itemize}
+\item \textbf{B.\ Abdelouahab} (Project Manager): specification, block diagram, register map, top level \code{pwm_master_controller.v}, planning, board files; documentation (shared).
+\item \textbf{A.\ Allab} (datapath, Git Manager): \code{pwm_prescaler.v}, \code{pwm_channel.v}, \code{tb_amine_datapath.sv}; owner of the Git repository.
+\item \textbf{Karim} (control, Designer Manager): \code{pwm_regif.v}, \code{pwm_deadtime.v}, \code{tb_karim_control.sv}; documentation (shared).
+\item \textbf{R.\ Omar} (verification and FPGA, Test Manager): integration testbench, Vivado project, demo.
+\item \textbf{K.\ Abdelfatah} (physical design): SG13G2 full-chip flow, pad ring, bondpad, physical checks.
+\end{itemize}
+\endgroup
+
+\section{Conclusion}
+The controller meets the functional requirements of the handout: four independent 16-bit channels, two alignment modes, a complementary pair with programmable dead-time and a small register interface on a single clock. It is verified at RTL and gate level, and the LED demonstration agrees with the simulation. Three steps remain: oscilloscope measurements of frequency and dead-time, the Vivado timing and utilization reports, and the closure of the open ASIC checks. Shadow registers that take new values only at the end of a frame would be the most useful extension of the design.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{handout} M.~Bakiri, ``MNE303 --- TP Mini-Project: Digital IC Design (RTL to GDS),'' course handout, ENSNN.
+\bibitem{repo} Four-Channel PWM Controller repository. [Online]. Available: \url{https://github.com/aminemons/PWM_Master_Controller}
+\end{thebibliography}
