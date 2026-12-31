@@ -13,6 +13,6 @@ vivado*.log
 *.snm
 *.toc
 *.synctex.gz
-/report/main.pdf
-/report/single.pdf
-/slides/slides.pdf
+/docs/report/main.pdf
+/docs/report/single.pdf
+/docs/slides/slides.pdf

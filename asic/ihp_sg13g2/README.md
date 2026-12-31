@@ -11,10 +11,12 @@ This directory is the full-chip ASIC implementation workspace for
 > passes across fast/typical/slow corners under provisional I/O constraints
 > (100 MHz, 6 fF output load) with zero reported Magic DRC, KLayout DRC
 > (`main`), antenna, density, and Netgen LVS errors. This run is **not**
-> foundry signoff; see [results/CAND1/SUMMARY.md](results/CAND1/SUMMARY.md)
+> foundry signoff; see [results/CAND1/SUMMARY.md](../results/CAND1/SUMMARY.md)
 > for all limitations and open items.
 
 ## Workspace map
+
+The files below are in [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1) until it is merged. The results are in [`asic/results/CAND1/`](../results/CAND1/SUMMARY.md).
 
 - `src/chip_top.sv`: IHP pad instances and full-chip ports.
 - `src/chip_core.sv`: Mapping from pad buses to `pwm_master_controller`.

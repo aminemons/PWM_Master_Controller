@@ -1,0 +1,5 @@
+[71-magic-drc/reports/drc.magic.rpt, last 60 lines at most]
+chip_top
+----------------------------------------
+[INFO] COUNT: 0
+[INFO] Should be divided by 3 or 4

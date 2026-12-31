@@ -4,6 +4,6 @@ Wrapper shared by the team on 7 December 2026: channel 3 drives LD3 like the oth
 
 Build from the repository root:
 
-    vivado -mode batch -source fpga/boolean/build.tcl -tclargs led_only
+    vivado -mode batch -source scripts/build_boolean.tcl -tclargs led_only
 
-The constraint file is the one of the servo version without the `servo` pin.
+The constraint file is `constraints/boolean_led.xdc`: the one of the servo version without the `servo` pin.
