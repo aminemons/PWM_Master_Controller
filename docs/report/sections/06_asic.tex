@@ -9,10 +9,10 @@ The controller is implemented as a full chip in the open 130~nm process IHP SG13
 \includegraphics[height=5.7cm]{chip_top.png}\\[1pt]{\footnotesize (a) Full chip, $2\times2$~mm}\end{minipage}\hspace{0.03\textwidth}%
 \begin{minipage}[t]{0.40\textwidth}\centering
 \includegraphics[height=5.7cm]{core_logic.png}\\[1pt]{\footnotesize (b) Placed and routed logic}\end{minipage}
-\caption{Final layout. (a) Bondpads, pad ring and core with its power grid. (b) Close-up of the controller, about 0.5~mm wide. The rest of the core contains only filler cells.}\label{fig:layout}
+\caption{Final layout, shown before metal fill. (a) Bondpads, pad ring and core with its power grid. (b) Close-up of the controller, about 0.5~mm wide. The rest of the core contains only filler cells.}\label{fig:layout}
 \end{figure*}
 
-The die measures $2\times2$~mm and the core $1.2\times1.2$~mm (Fig.~\ref{fig:layout}). The 4,141 standard cells, of which 264 are flip-flops, use only 3.8\,\% of the core: the number of pads sets the size of the chip, not the logic. The 264 flip-flops are the 262 of the controller and 2 of the reset synchronizer. The clock tree reaches them through 43 buffers. The routing has 202~mm of wire and 27,089 vias. The estimated power is 1.4~mW in the typical corner, with the default switching activity of the tool.
+The die measures $2\times2$~mm and the core $1.2\times1.2$~mm (Fig.~\ref{fig:layout}). The 4,141 standard cells, of which 264 are flip-flops, use only 3.8\,\% of the core: the number of pads sets the size of the chip, not the logic. The 264 flip-flops are the 262 of the controller and 2 of the reset synchronizer. The clock tree uses 49 buffers and 4 inverters. The routing has 202~mm of wire and 27,089 vias. The estimated power is 1.4~mW in the typical corner, with the default switching activity of the tool.
 
 \begin{table}[!htb]
 \caption{First complete run and final run}\label{tab:asic}
@@ -37,7 +37,7 @@ Maximum fanout violations & 1 & 1\\
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:asic} compares the first complete run with the final one. Paths between registers always had a large margin, even in the slow corner (1.08~V, 125~\textdegree C). The eight failing paths involved the chip pins. The final run adds 25 buffers for setup repair, and all paths now meet the target in the three corners.
+Table~\ref{tab:asic} compares the first complete run with the final one. Paths between registers always had a large margin, even in the slow corner (1.08~V, 125~\textdegree C). The eight failing paths involved the chip pins. Three changes closed the design. Timing repair after global routing added 25 buffers, and all paths now meet the target in the three corners. A new bondpad that starts at Metal~3 replaced the first one. The Magic setup was corrected and three protection cells of the pads were flattened, which removed the Magic errors. The complete ASIC report is in the repository~\cite{repo}.
 
 The path report of the final run shows that the read bus is critical. \code{rdata} is not registered, so the worst path goes from the pad of \code{addr[3]} through the read multiplexer to the pad of \code{rdata[1]} in one clock period. It takes 5.58~ns: 2.47~ns in the two pad cells, 3.03~ns in the logic and 0.08~ns in the wires. With the two external delays and 0.25~ns of clock uncertainty, 0.17~ns remain. A register on \code{rdata} would remove this path at the cost of one cycle of read latency.
 

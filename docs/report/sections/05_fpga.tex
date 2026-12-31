@@ -38,4 +38,4 @@ Fig.~\ref{fig:board} and Table~\ref{tab:board} compare the board with a simulati
 
 The photographs agree with the LED version of the wrapper (\code{fpga/boolean/led_only}): in (a), LD3 is as bright as LD2. In the current version, channel~3 drives a servo connector instead and LD3 would be on for only 6.9\,\% of the time. It is programmed with a period of 20~ms and a pulse of $1000+64n$~\textmu s. The simulated pulse is 1.000, 1.384 and 1.960~ms for $n=0$, 6 and 15. This version has not yet been documented on the board.
 
-A Yosys synthesis for the 7-series family estimates 545 look-up tables and 304 flip-flops for the current wrapper with the controller, which is below 2\,\% of the XC7S50. The wrapper writes constant values to some registers, whose unused bits are removed. These are estimates, not Vivado results.
+A Yosys synthesis for the 7-series family estimates 545 look-up tables and 304 flip-flops for the current wrapper with the controller, which is below 2\,\% of the XC7S50. These are estimates, not Vivado results.

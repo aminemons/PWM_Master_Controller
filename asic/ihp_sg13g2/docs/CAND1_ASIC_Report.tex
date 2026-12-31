@@ -152,13 +152,13 @@ Fig.~\ref{fig:fullchip} compares the routed full-chip layout prior to CMP dummy 
 \centering
 \begin{subfigure}[b]{0.47\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6FdOntxmK4w69PJhDKnFt-GnlckzSOIOCQXBwkuj0gxv_xiYuU8aOWRBjbZkNf6ktZONYduJJemTEP7Qm-4K534vdXk8Bsl72nxyhvcXfWSR4yO5ySeUxxK9IKb4odMflLw83d14S-FGzLUpfgLwXKyCubDQpLwL_s1hkuahHlrjJ5p3QrsbzbxI8J1u9jeOstif003Tc4N7xO6AguE9vgxdaYbadRimtptAfocKHcRByzdwUxz0iuJhYUOD9nG9Y9h0zafMpgM4swTvjy4kYssIcAaBML7A=s0}
+  \includegraphics[width=\linewidth]{../../results/CAND1/figures/layout_before_fill.png}
   \caption{Full-chip routed layout (pre-fill view)}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.47\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6ksfX1Rx1nH9zlH1VDCNseIp9sdXPAGVrda7lHOyQmKg7ygPa53JHUGDrkklY9ifohO6fLTtyeqr-Z4PK8vEvLao57_1SycI_WzvbzLPgHEL_C_Z_3pzWrMoEbMWqrVGaxDJPKt84872mhwfRIAlm0dktKzg-f8p82ImNVTdT9HzWJpwgXSdWlIo_XbmD-cmK4auof_6QLaG8uh5H8jTJCOBbWjON0rYYXSoLmPqJKC3ARsEYm_5fZb_mik6Cbn6rdyidLV2iS1y6UTQovw3E0XgwdnKpPx3s=s0}
+  \includegraphics[width=\linewidth]{../../results/CAND1/figures/layout_final_gds.jpg}
   \caption{Final GDSII with seal ring and CMP metal fill}
 \end{subfigure}
 \caption{Full-chip physical layout of \texttt{chip\_top} in IHP SG13G2 ($2000 \times 2000~\mu\text{m}$ die, 52 pads with \texttt{bondpad\_70x70\_m3start}, core power ring, and centered PWM standard-cell logic).}
@@ -167,7 +167,7 @@ Fig.~\ref{fig:fullchip} compares the routed full-chip layout prior to CMP dummy 
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T4rmtk07kfpqNIQKRdenF1fbM4YpEegi7vY-BWcza1G-Pziwm2NZCtTIB5MtTd4xjg0-_bJihr-Uw8SPpQjkk1i8jWd4CM_DTBnliADSvJxkzIilxIWNRxWi6FG8yKic8PASQclGNY7PhRcS2hUmWOv6GUDLGV_3bdU70Zo5SphHk1O8oQhbZOMDGJN7QQUvsuA6uKS-zEiZPm5DQI61BI470XvpDFhXdAaVXSGBp0qg_PFWaid48KIYf9-2xLRgZBBYCQjBRXkiKhEUrzHaajK6EJH2qhYME4=s0}
+\includegraphics[width=\linewidth]{../../results/CAND1/figures/clock_tree.png}
 \caption{Post-CTS clock tree topology for \texttt{clk\_PAD} (49 clock buffers and 4 clock inverters driving 264 sequential endpoints). Insertion delay spans $\approx 0.00$~ns to $0.46$~ns, with worst-case slow-corner skew of $+0.313$~ns (setup) and $-0.419$~ns (hold).}
 \label{fig:cts}
 \end{figure}
@@ -178,13 +178,13 @@ Figs.~\ref{fig:density} and~\ref{fig:powerir} present zoomed OpenROAD heatmaps o
 \centering
 \begin{subfigure}[b]{0.47\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6SfrkfGbSjkYCKp-QGwqPPchn4CRnqlEnasA4UeBR3RbB4kdT5lRY65rlDECliXJRSKoTe5UnzBLmbgACkdmY1UrK79NuN3WenQ85bmDRw26vDybreo5e3ZLURTwhFUSroi2JAO_Qmjm-sW95PWZlhs-y1xRvd82uJD5Jvd4MU8XHW5SqI-c8fQqorVHjSLpIOAW-OwTmYXkVnHPBqVCJkKWgz9FodiAuE5corHFmDrBmOCpqCfz7caPz72_VFAWjUrwNu48eWGZlHycsxGwNswCaPUn060w=s0}
+  \includegraphics[width=\linewidth]{../../results/CAND1/figures/placement_density.jpg}
   \caption{Core placement density (0--100\% scale)}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.47\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T48X2i9zj3DwMFu7Ko3gwjhEcD8_LWyXDtA0YKS9mSPS6zb38Zt4zQ7xePX0PtqWrvskwbopl_eH1qlbMSzmvTWcYnGbYsMZ2RcIw_Uf9cI_6L5hNEVvyGwdQLU0l345h9ti8bne6P9rx0KaaH7ux4K2QRQFOHlARFgjU7bWdCaLzLQur_lOwaElncu_AMCq38crmevMDrpta5kNINL9tqO2G3u8sjTO5qplTxych9u8cOY4P36nnwgYGjM-cFe3uvyDjz42z55lZMAecO5uDxgFEn9NbK0hA=s0}
+  \includegraphics[width=\linewidth]{../../results/CAND1/figures/pin_density.jpg}
   \caption{Core pin density (0--31.3 pins/bin)}
 \end{subfigure}
 \caption{Zoomed OpenROAD physical-density heatmaps over the centered \texttt{pwm\_master\_controller} standard-cell cluster and core PDN stripes.}
@@ -195,13 +195,13 @@ Figs.~\ref{fig:density} and~\ref{fig:powerir} present zoomed OpenROAD heatmaps o
 \centering
 \begin{subfigure}[b]{0.47\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6fxbklbKwi5PrH7kCGbrU1oKDd9KZBUw5O6gbox2b5oy0W4t1UY0Sv4Y7U8WKA653DZm71AcQT-SMeoREQQLgSShtkWfEiLM9n1VFtN0pVSmY0KRxcxUqPAppP5Gl3oGu6DWszyp2eC_dZNx04hM6xFrhvO-qV_zvWmQSGLRcCl9V7rzYegUdRkSJyUzMYd9zKBjbI5TGQpa4ewnBBEbKRglhjw1EdKE9BaGdJ1sTnOOZi0atmVEkrFhSxndL5apu1jRxXmg9bObmYS66jTeq_15tBkcnrmjE=s0}
+  \includegraphics[width=\linewidth]{../../results/CAND1/figures/power_density.jpg}
   \caption{Power density (0.004--2.578~$\mu$W/bin)}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.47\textwidth}
   \centering
-  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T7DRbyunV8n3_J6SousfqtgazgpX4GLjb5PN1g7FBJ4wih9Jec10HPfGPtwNxDAPlw3RQ0ylUIC0hhbSr6mYp7VeVGr44mSB4ZZLT6U7qm9EoKoAg7WCeN6cdTyNMjjn3xxVKblpNK0WNthYGqGfsAoPyy3-s3UHHnopobIf8xqdLbRphSs7EXrKNmaq6npucW4ft4OG0NdObI0adUNA2nMunoMIoe3X39BJfnKdELZF7w2oBbvDZBHAutFPueUBtgZjZAZQdDh1gci-E6KYAeRkhoxJmoPtZo=s0}
+  \includegraphics[width=\linewidth]{../../results/CAND1/figures/ir_drop.jpg}
   \caption{Static IR-drop (0--71.5~$\mu$V local scale)}
 \end{subfigure}
 \caption{Zoomed power-density and typical-corner static IR-drop heatmaps. IR-drop is indicative only because \texttt{VSRC\_LOC\_FILES} was not supplied.}

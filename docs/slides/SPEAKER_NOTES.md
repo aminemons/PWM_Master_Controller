@@ -41,7 +41,7 @@
 - The first complete run failed on eight I/O paths, by up to 0.35 ns in the slow corner. The final run adds 25 buffers for setup repair, and all paths pass with 0.17 ns left.
 - The critical path is a register read: address pad, read multiplexer, data pad, with no register in between. The two pads alone take 2.47 of the 5.58 ns.
 - Possible question, can the chip be fabricated: not yet. The 6 fF output load is only an assumption, one net exceeds the fanout limit, and the flow should be rerun from the committed files.
-- Possible question, how were the 2,441 Magic errors removed: prepare this answer, it is not written in the repository yet.
+- Possible question, how were the 2,441 Magic errors removed: with a corrected Magic setup for this process, and by flattening three protection cells of the pads. The new bondpad, which starts at Metal 3, removed the conflicts at the pads.
 
 ## Abdelouahab, slide 15
 - Close with what works, then the remaining steps. Update this slide if the measurements are done by then.

@@ -13,7 +13,7 @@ State of the project on 31 December 2026.
 | FPGA demo | [`fpga/boolean/`](../fpga/boolean) | The LED version was seen on the board. The servo version is only simulated |
 | ASIC | [`asic/results/CAND1/`](../asic/results/CAND1/SUMMARY.md) | Final run done. The GDS is in the [v1.0-cand1 release](https://github.com/aminemons/PWM_Master_Controller/releases/tag/v1.0-cand1) |
 
-Part 1 as first written is kept in `docs/archive/`.
+The full ASIC report by Abdelfatah is [CAND1_ASIC_Report.pdf](../asic/ihp_sg13g2/docs/CAND1_ASIC_Report.pdf). Part 1 as first written is kept in `docs/archive/`.
 
 ## What each person still has to do
 
@@ -23,7 +23,7 @@ Part 1 as first written is kept in `docs/archive/`.
 | Abdelouahab | Export the Vivado utilization and timing reports into [`fpga/reports/`](../fpga/reports/README.md). |
 | Abdelouahab | Give Abdelfatah a management role. The evaluation gives 1 point per member for it, and the table in Section 2 shows none. |
 | Omar | Review Sections 7 and 8, add the full name, and fill in [MEASUREMENTS.md](../fpga/MEASUREMENTS.md) with an oscilloscope or logic analyzer. |
-| Abdelfatah | Push the flow files used for the final run: `config_candidate.yaml` and `compat/`. Say when [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1) can be merged. Review Section 9 and prepare the answer on how the Magic errors were removed. |
+| Abdelfatah | Push the flow files used for the final run: `config_candidate.yaml` and `compat/`. Say when [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1) can be merged. Review Section 9, which now uses the ASIC report of 31 December. |
 | Karim | Review Section 6 and check the spelling of the name on the title page. |
 | Amine | Review Section 5, be ready to explain `pwm_channel.v`, and merge pull request 1 when Abdelfatah says so. |
 
