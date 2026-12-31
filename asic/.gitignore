@@ -1,0 +1,19 @@
+# LibreLane run outputs & large EDA artifacts
+librelane/runs/
+librelane/runs
+*.gds
+*.gds.gz
+*.odb
+*.def
+*.spef
+*.mag
+*.spice
+*.ext
+
+# Backups, archives, and scratch files
+*.bak*
+*.zip
+discovery.txt
+history.json
+report_out/
+__pycache__/
