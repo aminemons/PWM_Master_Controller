@@ -24,6 +24,12 @@ VERILOG_DEFINES:
 
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
 
+# Project-local IHP SG13G2 Magic compatibility files.
+MAGICRC: dir::../compat/magic/ihp-sg13g2.magicrc
+MAGIC_TECH: dir::../compat/magic/ihp-sg13g2.tech
+MAGIC_PDK_SETUP: dir::../compat/magic/ihp-sg13g2.tcl
+
+
 PAD_SOUTH:
   - clk_pad
   - rst_n_pad
@@ -115,3 +121,9 @@ EXTRA_LEFS:
   - dir::../ip/sg13g2_bondpad_70x70_novias/lef/bondpad_70x70_novias.lef
 IGNORE_DISCONNECTED_MODULES:
   - bondpad_70x70_novias
+
+# Flatten selected IHP pad-protection cells for Magic GDS DRC.
+MAGIC_GDS_FLATGLOB:
+  - sg13g2_Clamp_P2N2D
+  - sg13g2_LevelUpInv
+  - sg13g2_RCClampInverter
