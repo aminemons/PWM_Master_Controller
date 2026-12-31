@@ -1,0 +1,14 @@
+[57-openroad-stapostpnr/nom_slow_1p08V_125C/skew.max.rpt, last 60 lines at most]
+
+===========================================================================
+Clock Skew (Setup)
+============================================================================
+======================= nom_slow_1p08V_125C Corner ===================================
+
+Clock clk_PAD
+0.667666 source latency _6650_/CLK ^
+-0.564584 target latency _6584_/CLK ^
+0.250000 clock uncertainty
+-0.039932 CRPR
+--------------
+0.313150 setup skew

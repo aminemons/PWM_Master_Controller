@@ -1,0 +1,127 @@
+\documentclass[9pt,a4paper,twocolumn]{extarticle}
+\input{preamble}
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\vspace{1.2cm}
+{\sffamily\color{navy}\fontsize{19}{25}\selectfont Project Management, Governance and Planning of a Four-Channel PWM Controller: From RTL to GDSII\par}
+\vspace{0.7cm}
+{\sffamily\bfseries\small Berkane Abdelouahab$^{1,2}$ \quad \normalfont\small\itshape (Project Manager), on behalf of the PWM team\par}
+\vspace{0.25cm}
+{\sffamily\scriptsize $^{1}$ National School of Nanoscience and Nanotechnology (ENSNN), Algeria --- Master 2 Micro and Nanoelectronics\par
+$^{2}$ Module MNE303, EDA for Digital Circuits --- supervised by Dr.\ M.\ Bakiri (CDTA)\par}
+\vspace{0.45cm}
+\begin{absbox}
+\textbf{\color{navy}Abstract.} This part of the report covers the management of the Four-Channel PWM Controller mini-project (theme P5): team organization and governance, the specification baseline, the schedule, tools and resources, version control and quality assurance, risk handling, and the contribution of each member. The IP core is a \textbf{four-channel PWM generator} with \textbf{edge-aligned and center-aligned} modes, a \textbf{complementary output with programmable dead-time}, and a \textbf{16-bit register interface}, taken through RTL, simulation, FPGA prototype and open-source ASIC implementation.
+
+\smallskip
+\textbf{\color{navy}Index Terms.} project management, PWM, Verilog, register interface, dead-time, FPGA, OpenLane, RTL-to-GDSII.
+\end{absbox}
+\vspace{0.5cm}
+\end{@twocolumnfalse}}]
+
+\section{Introduction}
+The mini-project is part of the MNE303 practical evaluation: each team takes one small digital block through RTL design in Verilog, simulation with a self-checking testbench, an FPGA prototype in Vivado, ASIC implementation with the open-source flow (Yosys, OpenROAD/OpenLane) on an open PDK, and a report and presentation~\cite{handout}. Our team was assigned theme P5. The requirements are four independent channels with programmable period and duty cycle (at least 8-bit resolution), edge-aligned and center-aligned modes, one complementary pair with programmable dead-time, and an FPGA demonstration dimming LEDs, all controlled through a small register interface on a single system clock~\cite{handout}. This section explains how five people organized the work to deliver one coherent IP core.
+
+\section{Team and Governance}
+The team has five members. The technical roles follow the handout~\cite{handout}; each member also holds one virtual management role and is the referent of the group on that topic (Table~\ref{tab:roles}).
+
+\begin{table}[h]
+\caption{Team roles}\label{tab:roles}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Member} & \textbf{Technical role} & \textbf{Virtual role}\\
+\midrule
+B.\ Abdelouahab & Team leader, architect & Project Manager, Documentation (shared)\\
+A.\ Allab & RTL designer (datapath) & Git Manager (repository)\\
+Karim & RTL designer (control) & Designer Manager, Documentation (shared)\\
+R.\ Omar & Verification and FPGA & Test Manager\\
+K.\ Abdelfatah & Physical design & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Project Manager owns the specification, the register map and the schedule, and arbitrates every interface change. The repository is the responsibility of Amine Allab (RTL designer), who checks that code, tests and documents are pushed regularly. The Designer Manager checks that each block respects the agreed ports, and the Test Manager refuses to close a block without a self-checking testbench. Documentation, including the final IEEE report, is handled jointly by the Project Manager and the Designer Manager. Regular checkpoints compare progress with the plan.
+
+\section{Specification and Architecture}\label{sec:spec}
+The design was split into three parts developed in parallel: the datapath (prescaler and PWM channels), the control logic (register interface and dead-time unit) and the top-level integration. Freezing the ports between them early let each designer work and test independently. Fig.~\ref{fig:arch} shows the resulting architecture; the baseline decisions are:
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{fig1}}
+\caption{Detailed architecture of the four-channel PWM controller. The register interface (\code{pwm_regif}) feeds the prescaler, the four channels and the dead-time unit; channel~0 drives the complementary pair; the five output levels are read back in STATUS. Owners are shown under each block.}\label{fig:arch}
+\end{figure*}
+
+\begin{itemize}
+\item \textbf{Clocking.} One clock \code{clk}, active-low asynchronous reset; slower timing comes from a clock enable (a tick every $\mathrm{PRESCALE}+1$ cycles), not a generated clock. No memory macros.
+\item \textbf{Channels.} Four channels with 16-bit PERIOD and DUTY registers (the minimum is 8 bits), see~(\ref{eq:fedge})--(\ref{eq:fcenter}).
+\item \textbf{Complementary pair.} Channel 0, with an 8-bit dead-time in system clock cycles.
+\item \textbf{Register interface.} \code{we}, 4-bit address, 16-bit write data, combinational 16-bit read-back. Registers: CTRL, PRESCALE, DEAD\_TIME, read-only STATUS, PERIOD0--3, DUTY0--3; addresses 0xC--0xF reserved; controller disabled after reset.
+\end{itemize}
+
+\begin{align}
+f_{\text{edge}} &= \frac{f_{\text{clk}}}{(S+1)\,P}, \qquad \text{duty}=\frac{D}{P}\label{eq:fedge}\\
+f_{\text{center}} &= \tfrac{1}{2}\,f_{\text{edge}}\label{eq:fcenter}
+\end{align}
+With $S$ the prescaler value, $P$ the period and $D$ the duty: at 100~MHz, $S=9$, $P=1000$, $D=250$ gives 10~kHz at 25\,\% (edge-aligned). The register map is the reference for the testbenches and the FPGA programming sequence and cannot change without team agreement.
+
+\begin{callout}{Prescribed programming order}
+(1) write \texttt{CTRL = 0} and wait two clock edges; (2) program divider, periods, widths and dead-time; (3) write \texttt{CTRL} last.
+\end{callout}
+
+\section{Roadmap, Tools and Quality}
+Work was organized in four successive phases (Table~\ref{tab:phases}, Fig.~\ref{fig:flow}). The RTL is frozen at the end of Phase~2 so that FPGA and ASIC work start from a stable design. Every grading point has an owner: RTL and verification (Allab, Karim, Omar), FPGA demo (Omar), ASIC flow (Abdelfatah), report (all).
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.92\textwidth}{!}{\input{fig2}}
+\caption{Complete project flow from specification to defence, with the owner, tools and output of each stage. Dashed arrow: failed checks send the design back to the RTL stage.}\label{fig:flow}
+\end{figure*}
+\begin{table}[h]
+\caption{Project phases}\label{tab:phases}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Phase} & \textbf{Expected output}\\
+\midrule
+1. Specification & Block diagram, register map, port lists, first RTL\\
+2. RTL and tests & Complete RTL, passing testbenches, first synthesis\\
+3. FPGA and ASIC & Board demo, first full ASIC run\\
+4. Closure & Timing, DRC/LVS, report, slides, repository\\
+Defence & 15 min talk and live demo, 10 min questions\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+RTL is Verilog-2001 and testbenches SystemVerilog, simulated with Icarus Verilog 11.0 and checked with Yosys 0.71. The FPGA target is a Boolean board (Spartan-7, 100~MHz) programmed from Vivado through a small wrapper that synchronizes the switches and writes the configuration after reset; the ASIC flow is Yosys with OpenROAD/OpenLane. All files are in one Git repository~\cite{repo} (\code{rtl/}, \code{tb/}, \code{doc/}, \code{run_sim.sh}, \code{synth.ys}) with regular pushes. One command, \code{bash run_sim.sh}, runs the three self-checking testbenches and stops at the first failure; they pass with 595,418, 811 and 132 checks, and the integrated test passes again on the synthesized netlist.
+
+\section{Problems and Risks}
+\begin{itemize}
+\item \textbf{Interface drift.} Register map and ports frozen early; each block tested against them.
+\item \textbf{Reconfiguration during a frame.} Registers feed the blocks directly; the programming order above disables the controller first.
+\item \textbf{Dead-time.} A pulse shorter than the dead-time can vanish, and zero dead-time switches both outputs on the same edge; tested for 0, 1, 2 and 255 cycles.
+\item \textbf{Board integration.} Switches are asynchronous (2 flip-flops); the constraint file maps only 5 of the 16 switches used and must be completed before the bitstream.
+\item \textbf{Dependencies.} The ASIC flow depends on a frozen RTL; physical design runs in parallel with verification.
+\end{itemize}
+
+\section{Contribution of Each Member}
+\begingroup\raggedright
+\begin{itemize}
+\item \textbf{B.\ Abdelouahab} (Project Manager): specification, block diagram, register map, top level \code{pwm_master_controller.v}, planning; documentation and report (shared).
+\item \textbf{A.\ Allab} (datapath, Git Manager): \code{pwm_prescaler.v}, \code{pwm_channel.v}, \code{tb_amine_datapath.sv}; owner of the Git repository.
+\item \textbf{Karim} (control, Designer Manager): \code{pwm_regif.v}, \code{pwm_deadtime.v}, \code{tb_karim_control.sv}; documentation and report (shared).
+\item \textbf{R.\ Omar} (verification and FPGA, Test Manager): integration testbench, Vivado project, board top level, constraints, demo.
+\item \textbf{K.\ Abdelfatah} (physical design): synthesis, floorplan, placement, routing, timing, DRC/LVS.
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{handout} M.~Bakiri, ``MNE303 --- TP Mini-Project: Digital IC Design (RTL to GDS),'' course handout, ENSNN.
+\bibitem{repo} Four-Channel PWM Controller repository. [Online]. Available: \url{https://github.com/aminemons/PWM_Master_Controller}
+\end{thebibliography}
+
+\end{document}

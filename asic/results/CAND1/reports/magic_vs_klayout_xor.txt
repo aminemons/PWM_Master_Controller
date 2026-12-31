@@ -1,0 +1,26 @@
+[62-klayout-xor/klayout-xor.log, last 25 lines at most]
+	8/25: 0 differences
+	6/0: 0 differences
+	189/4: 0 differences
+	41/0: 0 differences
+	9/0: 0 differences
+	49/0: 0 differences
+	66/0: 0 differences
+	125/0: 0 differences
+	133/0: 0 differences
+	99/31: 0 differences
+	19/0: 0 differences
+	10/0: 0 differences
+	5/0: 0 differences
+	10/2: 0 differences
+	10/25: 0 differences
+	28/0: 0 differences
+	111/0: 0 differences
+	128/0: 0 differences
+	44/0: 0 differences
+	5/2: 0 differences
+	51/0: 0 differences
+	29/0: 0 differences
+---
+Total XOR differences: 0
+%OL_METRIC_I design__xor_difference__count 0

@@ -1,0 +1,78 @@
+# Handover
+
+State of the project on 31 December 2026.
+
+## Deliverables
+
+| Item | File | State |
+| --- | --- | --- |
+| **Report to submit** | [PWM_Report_single_column.pdf](report/PWM_Report_single_column.pdf) | 9 pages, single column, as the course sheet asks. Each owner reviews their section |
+| Report, team template | [PWM_Report.pdf](report/PWM_Report.pdf) | Same text in two columns |
+| Slides | [PWM_Slides.pdf](slides/PWM_Slides.pdf) | 15 slides, speaker shown on each; [speaker notes](slides/SPEAKER_NOTES.md) |
+| RTL and tests | [`rtl/`](../rtl), [`tb/`](../tb), `run_sim.sh` | All tests pass |
+| FPGA demo | [`fpga/boolean/`](../fpga/boolean) | The LED version was seen on the board. The servo version is only simulated |
+| ASIC | [`asic/results/CAND1/`](../asic/results/CAND1/SUMMARY.md) | Final run done. The GDS is in the [v1.0-cand1 release](https://github.com/aminemons/PWM_Master_Controller/releases/tag/v1.0-cand1) |
+
+The full ASIC report by Abdelfatah is [CAND1_ASIC_Report.pdf](../asic/ihp_sg13g2/docs/CAND1_ASIC_Report.pdf). Part 1 as first written is kept in `docs/archive/`.
+
+## What each person still has to do
+
+| Owner | Task |
+| --- | --- |
+| Abdelouahab | Run the datapath test to the end in Vivado and save the line that starts with `PASS`. The captures we have stop at 10 µs; the full test lasts 5.95 ms. Use `scripts/sim_vivado.tcl` or Run All. |
+| Abdelouahab | Export the Vivado utilization and timing reports into [`fpga/reports/`](../fpga/reports/README.md). |
+| Abdelouahab | Give Abdelfatah a management role. The evaluation gives 1 point per member for it, and the table in Section 2 shows none. |
+| Omar | Review Sections 7 and 8, add the full name, and fill in [MEASUREMENTS.md](../fpga/MEASUREMENTS.md) with an oscilloscope or logic analyzer. |
+| Abdelfatah | Push the flow files used for the final run: `config_candidate.yaml` and `compat/`. Say when [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1) can be merged. Review Section 9, which now uses the ASIC report of 31 December. |
+| Karim | Review Section 6 and check the spelling of the name on the title page. |
+| Amine | Review Section 5, be ready to explain `pwm_channel.v`, and merge pull request 1 when Abdelfatah says so. |
+
+## Where new files go
+
+| File | Folder |
+| --- | --- |
+| Vivado `.rpt` reports | `fpga/reports/` |
+| Simulation log | `sim/` |
+| Waveform captures, board photographs | `docs/images/vivado/`, `docs/images/board/` |
+| ASIC configuration and scripts | `asic/ihp_sg13g2/` |
+| Report text | `docs/report/sections/`, one file for each part |
+
+The folders moved on 31 December. Run `git pull` before any new work.
+
+## Rebuild
+
+```bash
+bash run_sim.sh                                     # all RTL tests
+mkdir -p build && yosys -s scripts/synth.ys         # generic netlist
+vivado -mode batch -source scripts/build_boolean.tcl -tclargs led_only
+make -C docs/report && make -C docs/report single   # both reports
+make -C docs/slides                                 # slides
+```
+
+Tested with Icarus Verilog 12.0, Yosys 0.52 and MiKTeX. The Vivado scripts were only checked outside Vivado.
+
+## Demo
+
+1. All switches off, press BTN0: only LD4 is lit.
+2. Raise SW0 to SW3: LD0 gets brighter and LD4 dimmer. All four on: LD0 full, LD4 off.
+3. SW4 to SW7 change only LD1, SW8 to SW11 only LD2.
+4. SW12 to SW15 change LD3 (LED version) or the servo angle (servo version).
+
+## Known limits
+
+- **Demo wrapper.** If a switch moves again within a 4-cycle (40 ns) window during an update, one LED keeps its old value until the next change. Reproduced in simulation. Fix, also simulated: move `sw_prev <= sw_s2;` from `S_EN` to `S_D0`. It is not applied, so that the source stays equal to the demonstrated version.
+- **No shadow registers.** A write during a frame acts at once. Disable the controller before a new configuration.
+- **Dead-time 0** switches both outputs on the same edge. Do not use it with a power stage.
+- **Resource numbers** in the report are Yosys estimates, not Vivado results.
+- **ASIC.** The output load of 6 fF is only an assumption, one net exceeds the fanout limit of 10, and the final run was resumed from an intermediate step.
+
+## Likely questions
+
+- **Why a clock enable and not a divided clock?** One clock domain: no crossings and one clock tree.
+- **Why is center-aligned mode at half the frequency?** The counter goes up and down, so a frame lasts 2P ticks.
+- **What happens if DUTY is larger than PERIOD?** The output stays at 1.
+- **Is the dead-time counted in ticks?** No, in clock cycles, so it does not depend on the prescaler.
+- **Why does LD4 not reach full complement brightness?** Each output loses the 100 ns dead-time from every frame, which is not visible at 1 kHz.
+- **Why is the logic so small on the chip?** The chip needs 52 pads, and they set its size. The logic uses 3.8 % of the core.
+- **What limits the frequency of the chip?** The register read, from `addr` to `rdata`, because it crosses the chip in one cycle without a register. Between registers the slow corner would allow 140 MHz.
+- **Can the chip be fabricated?** Not yet. DRC, LVS and antenna checks pass, but the I/O loads are assumed, one net exceeds the fanout limit, and the flow was not rerun from the start with the committed files.

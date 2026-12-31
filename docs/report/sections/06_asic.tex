@@ -1,0 +1,44 @@
+% !TEX root = ../main.tex
+\section{ASIC Implementation}\label{sec:asic}
+\owner{Owner: K.\ Abdelfatah --- results of the final run CAND1, 26 December 2026}
+The controller is implemented as a full chip in the open 130~nm process IHP SG13G2~\cite{ihp} with the LibreLane \emph{Chip} flow. The parallel interface is kept, which requires 44 signal pads (23 inputs and 21 outputs), and 8 supply pads are added. The chip top contains the pads and a reset synchronizer; the RTL is the same as on the FPGA. The clock target is 10~ns, with external delays of 2~ns on inputs and outputs and an output load of 6~fF.
+
+\begin{figure*}[tb]
+\centering
+\begin{minipage}[t]{0.40\textwidth}\centering
+\includegraphics[height=5.7cm]{chip_top.png}\\[1pt]{\footnotesize (a) Full chip, $2\times2$~mm}\end{minipage}\hspace{0.03\textwidth}%
+\begin{minipage}[t]{0.40\textwidth}\centering
+\includegraphics[height=5.7cm]{core_logic.png}\\[1pt]{\footnotesize (b) Placed and routed logic}\end{minipage}
+\caption{Final layout, shown before metal fill. (a) Bondpads, pad ring and core with its power grid. (b) Close-up of the controller, about 0.5~mm wide. The rest of the core contains only filler cells.}\label{fig:layout}
+\end{figure*}
+
+The die measures $2\times2$~mm and the core $1.2\times1.2$~mm (Fig.~\ref{fig:layout}). The 4,141 standard cells, of which 264 are flip-flops, use only 3.8\,\% of the core: the number of pads sets the size of the chip, not the logic. The 264 flip-flops are the 262 of the controller and 2 of the reset synchronizer. The clock tree uses 49 buffers and 4 inverters. The routing has 202~mm of wire and 27,089 vias. The estimated power is 1.4~mW in the typical corner, with the default switching activity of the tool.
+
+\begin{table}[!htb]
+\caption{First complete run and final run}\label{tab:asic}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
+\toprule
+\textbf{Check} & \textbf{23 Dec} & \textbf{CAND1}\\
+\midrule
+Setup slack, slow corner, all paths & $-0.35$~ns & $+0.17$~ns\\
+Paths that fail setup & 8 & 0\\
+Setup slack, slow, register to register & $+2.93$~ns & $+2.88$~ns\\
+Hold violations, all corners & 0 & 0\\
+Detailed-routing DRC & 0 & 0\\
+KLayout DRC, main rules & 0 & 0\\
+Magic DRC & 2,441 & 0\\
+Magic illegal overlaps & 15,378 & 0\\
+LVS (Netgen) & pass & pass\\
+Antenna & pass & pass\\
+Maximum fanout violations & 1 & 1\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:asic} compares the first complete run with the final one. Paths between registers always had a large margin, even in the slow corner (1.08~V, 125~\textdegree C). The eight failing paths involved the chip pins. Three changes closed the design. Timing repair after global routing added 25 buffers, and all paths now meet the target in the three corners. A new bondpad that starts at Metal~3 replaced the first one. The Magic setup was corrected and three protection cells of the pads were flattened, which removed the Magic errors. The complete ASIC report is in the repository~\cite{repo}.
+
+The path report of the final run shows that the read bus is critical. \code{rdata} is not registered, so the worst path goes from the pad of \code{addr[3]} through the read multiplexer to the pad of \code{rdata[1]} in one clock period. It takes 5.58~ns: 2.47~ns in the two pad cells, 3.03~ns in the logic and 0.08~ns in the wires. With the two external delays and 0.25~ns of clock uncertainty, 0.17~ns remain. A register on \code{rdata} would remove this path at the cost of one cycle of read latency.
+
+The layout is a complete educational result, but it is not a foundry signoff. The output load of 6~fF is far below that of a real board, and the slack above is valid only for this load. One net exceeds the fanout limit of 10. The wider IHP rule set with recommended rules gave 312 items on the pads on 23 December and has no recorded result for the final layout. The run was resumed from an intermediate step, so a complete rerun from the committed files is advised before any fabrication, together with a gate-level simulation with delays.

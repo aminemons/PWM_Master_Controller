@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_amine_datapath_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_amine_datapath" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="5,852.918340 us"></ZoomStartTime>
+      <ZoomEndTime time="5,911.964557 us"></ZoomEndTime>
+      <Cursor1Time time="5,954.251000 us"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="88"></NameColumnWidth>
+      <ValueColumnWidth column_width="74"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="15" />
+   <wvobject fp_name="/tb_amine_datapath/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/rst_n" type="logic">
+      <obj_property name="ElementShortName">rst_n</obj_property>
+      <obj_property name="ObjectShortName">rst_n</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/en" type="logic">
+      <obj_property name="ElementShortName">en</obj_property>
+      <obj_property name="ObjectShortName">en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/center_mode" type="logic">
+      <obj_property name="ElementShortName">center_mode</obj_property>
+      <obj_property name="ObjectShortName">center_mode</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/tick" type="logic">
+      <obj_property name="ElementShortName">tick</obj_property>
+      <obj_property name="ObjectShortName">tick</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/period" type="array">
+      <obj_property name="ElementShortName">period[15:0]</obj_property>
+      <obj_property name="ObjectShortName">period[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/duty" type="array">
+      <obj_property name="ElementShortName">duty[15:0]</obj_property>
+      <obj_property name="ObjectShortName">duty[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/pwm" type="logic">
+      <obj_property name="ElementShortName">pwm</obj_property>
+      <obj_property name="ObjectShortName">pwm</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/pe" type="logic">
+      <obj_property name="ElementShortName">pe</obj_property>
+      <obj_property name="ObjectShortName">pe</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/prescale" type="array">
+      <obj_property name="ElementShortName">prescale[15:0]</obj_property>
+      <obj_property name="ObjectShortName">prescale[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/ptick" type="logic">
+      <obj_property name="ElementShortName">ptick</obj_property>
+      <obj_property name="ObjectShortName">ptick</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/checks" type="array">
+      <obj_property name="ElementShortName">checks[31:0]</obj_property>
+      <obj_property name="ObjectShortName">checks[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/p" type="array">
+      <obj_property name="ElementShortName">p[31:0]</obj_property>
+      <obj_property name="ObjectShortName">p[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/d" type="array">
+      <obj_property name="ElementShortName">d[31:0]</obj_property>
+      <obj_property name="ObjectShortName">d[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_amine_datapath/c" type="array">
+      <obj_property name="ElementShortName">c[31:0]</obj_property>
+      <obj_property name="ObjectShortName">c[31:0]</obj_property>
+   </wvobject>
+</wave_config>

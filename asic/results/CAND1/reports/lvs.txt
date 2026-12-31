@@ -1,0 +1,61 @@
+[77-netgen-lvs/reports/lvs.netgen.rpt, last 60 lines at most]
+Circuit 1: chip_top                        |Circuit 2: chip_top                        
+-------------------------------------------|-------------------------------------------
+IOVDD                                      |IOVDD                                      
+IOVSS                                      |IOVSS                                      
+clk_PAD                                    |clk_PAD                                    
+input_PAD[0]                               |input_PAD[0]                               
+input_PAD[11]                              |input_PAD[11]                              
+input_PAD[12]                              |input_PAD[12]                              
+input_PAD[2]                               |input_PAD[2]                               
+input_PAD[3]                               |input_PAD[3]                               
+input_PAD[18]                              |input_PAD[18]                              
+input_PAD[13]                              |input_PAD[13]                              
+input_PAD[14]                              |input_PAD[14]                              
+input_PAD[15]                              |input_PAD[15]                              
+input_PAD[17]                              |input_PAD[17]                              
+input_PAD[19]                              |input_PAD[19]                              
+input_PAD[6]                               |input_PAD[6]                               
+input_PAD[10]                              |input_PAD[10]                              
+input_PAD[7]                               |input_PAD[7]                               
+input_PAD[16]                              |input_PAD[16]                              
+input_PAD[8]                               |input_PAD[8]                               
+input_PAD[20]                              |input_PAD[20]                              
+input_PAD[1]                               |input_PAD[1]                               
+input_PAD[4]                               |input_PAD[4]                               
+input_PAD[5]                               |input_PAD[5]                               
+input_PAD[9]                               |input_PAD[9]                               
+output_PAD[18]                             |output_PAD[18]                             
+output_PAD[17]                             |output_PAD[17]                             
+output_PAD[19]                             |output_PAD[19]                             
+output_PAD[20]                             |output_PAD[20]                             
+output_PAD[16]                             |output_PAD[16]                             
+output_PAD[6]                              |output_PAD[6]                              
+output_PAD[12]                             |output_PAD[12]                             
+output_PAD[0]                              |output_PAD[0]                              
+output_PAD[15]                             |output_PAD[15]                             
+output_PAD[14]                             |output_PAD[14]                             
+output_PAD[13]                             |output_PAD[13]                             
+output_PAD[5]                              |output_PAD[5]                              
+output_PAD[7]                              |output_PAD[7]                              
+output_PAD[10]                             |output_PAD[10]                             
+output_PAD[1]                              |output_PAD[1]                              
+output_PAD[8]                              |output_PAD[8]                              
+output_PAD[3]                              |output_PAD[3]                              
+output_PAD[2]                              |output_PAD[2]                              
+output_PAD[11]                             |output_PAD[11]                             
+output_PAD[9]                              |output_PAD[9]                              
+output_PAD[4]                              |output_PAD[4]                              
+rst_n_PAD                                  |rst_n_PAD                                  
+VDD                                        |VDD                                        
+VSS                                        |VSS                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes chip_top and chip_top are equivalent.
+
+The following subcircuits were treated as black boxes,
+and their contents were not compared:
+  Circuit (1): sg13g2_decap_8 sg13g2_decap_4 sg13g2_mux2_1 sg13g2_Filler400 sg13g2_nand2b_1 sg13g2_a21oi_1 sg13g2_o21ai_1 sg13g2_a22oi_1 sg13g2_dlygate4sd3_1 sg13g2_Filler200 sg13g2_and3_1 sg13g2_dfrbpq_1 sg13g2_nand2_1 sg13g2_nor3_1 sg13g2_buf_2 sg13g2_buf_1 sg13g2_nor3_2 sg13g2_xnor2_1 sg13g2_nand3_1 sg13g2_nor2_1 sg13g2_inv_1 sg13g2_and2_1 sg13g2_buf_16 sg13g2_a221oi_1 sg13g2_Filler4000 sg13g2_nor2b_1 sg13g2_nor2_2 sg13g2_antennanp sg13g2_or2_1 sg13g2_buf_8 sg13g2_nand4_1 sg13g2_a21o_1 sg13g2_and4_1 sg13g2_xor2_1 sg13g2_buf_4 sg13g2_Filler2000 sg13g2_nand2b_2 sg13g2_nor4_2 sg13g2_nor4_1 sg13g2_IOPadVss sg13g2_IOPadOut4mA sg13g2_or3_1 sg13g2_Filler1000 sg13g2_IOPadIn sg13g2_or4_1 sg13g2_inv_2 sg13g2_nand2_2 sg13g2_nand3b_1 sg13g2_Corner sg13g2_inv_4 sg13g2_a21oi_2 sg13g2_and2_2 sg13g2_dlygate4sd2_1 sg13g2_nor2b_2 sg13g2_tiehi sg13g2_IOPadVdd sg13g2_IOPadIOVss sg13g2_IOPadIOVdd
+
+Final result: Circuits match uniquely.
+.

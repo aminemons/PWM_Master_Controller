@@ -2,3 +2,17 @@
 /.Xil/
 vivado*.jou
 vivado*.log
+
+# LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.synctex.gz
+/docs/report/main.pdf
+/docs/report/single.pdf
+/docs/slides/slides.pdf

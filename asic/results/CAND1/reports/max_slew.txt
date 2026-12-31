@@ -1,0 +1,61 @@
+[57-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt, last 60 lines at most]
+ outputs\[9\].output_pad/pad
+Found 0 partially unannotated drivers.
+
+===========================================================================
+max slew violation count 0
+max fanout violation count 1
+max cap violation count 0
+============================================================================
+
+===========================================================================
+check_setup -verbose -unconstrained_endpoints -multiple_clock -no_clock -no_input_delay -loops -generated_clocks
+===========================================================================
+Warning: There are 23 input ports missing set_input_delay.
+  clk_PAD
+  output_PAD[0]
+  output_PAD[10]
+  output_PAD[11]
+  output_PAD[12]
+  output_PAD[13]
+  output_PAD[14]
+  output_PAD[15]
+  output_PAD[16]
+  output_PAD[17]
+  output_PAD[18]
+  output_PAD[19]
+  output_PAD[1]
+  output_PAD[20]
+  output_PAD[2]
+  output_PAD[3]
+  output_PAD[4]
+  output_PAD[5]
+  output_PAD[6]
+  output_PAD[7]
+  output_PAD[8]
+  output_PAD[9]
+  rst_n_PAD
+Warning: There are 23 unconstrained endpoints.
+  clk_PAD
+  input_PAD[0]
+  input_PAD[10]
+  input_PAD[11]
+  input_PAD[12]
+  input_PAD[13]
+  input_PAD[14]
+  input_PAD[15]
+  input_PAD[16]
+  input_PAD[17]
+  input_PAD[18]
+  input_PAD[19]
+  input_PAD[1]
+  input_PAD[20]
+  input_PAD[2]
+  input_PAD[3]
+  input_PAD[4]
+  input_PAD[5]
+  input_PAD[6]
+  input_PAD[7]
+  input_PAD[8]
+  input_PAD[9]
+  rst_n_PAD
