@@ -1,0 +1,294 @@
+\documentclass[10pt, a4paper, twocolumn]{article}
+
+\usepackage[a4paper, top=1.9cm, bottom=2.0cm, left=1.6cm, right=1.6cm, columnsep=0.6cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% Color palette matching PWM_Report.pdf (navy + teal)
+\definecolor{navy}{HTML}{0B2D48}
+\definecolor{tealaccent}{HTML}{007A78}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F8FAFC}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+% Section heading styling
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection.}{0.5em}{}[\vspace{2pt}\color{rulegray}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{tealaccent}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \footrulewidth\hfill}}
+\fancyfoot[L]{\footnotesize\color{slate}PWM team — ENSNN}
+\fancyfoot[C]{\footnotesize\color{slate}Four-Channel PWM Controller — ASIC Implementation (MNE303)}
+\fancyfoot[R]{\footnotesize\color{slate}Page \thepage}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\twocolumn[{
+  \begin{center}
+    {\footnotesize\bfseries\color{tealaccent} DIGITAL IC DESIGN — RTL TO GDSII}\\[0.4em]
+    {\LARGE\bfseries\color{navy} Full-Chip ASIC Implementation and Physical Design of a\\[0.15em] Four-Channel PWM Controller in IHP SG13G2}\\[0.8em]
+    {\normalsize\bfseries Kaboub Abdelfatah (Physical Design Lead)}\\[0.2em]
+    {\small\color{slate} Team: B. Abdelouahab, A. Allab, A. Abdelkarim, R. Omar, K. Abdelfatah}\\
+    {\small\color{slate} National School of Nanoscience and Nanotechnology (ENSNN), Algeria — Master 2 Micro and Nanoelectronics}\\
+    {\small\color{slate} Module MNE303, EDA for Digital Circuits — Supervised by Dr. M. Bakiri (CDTA)}
+  \end{center}
+  \vspace{4pt}
+  {\color{navy}\hrule height 1.2pt}
+  \vspace{8pt}
+  \noindent\fcolorbox{tealaccent}{softbg}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      \small
+      \textbf{Abstract.} This report documents the full-chip ASIC implementation of the four-channel PWM Master Controller (\texttt{pwm\_master\_controller}) in the open-source 130~nm IHP SG13G2 process using the LibreLane \texttt{Chip} flow. Preserving the 44-signal parallel register and PWM interface, the top-level \texttt{chip\_top} integrates 23 input pads, 21 output pads, 8 core and I/O supply pads, and 52 custom Metal3-start bondpads inside a $2000 \times 2000~\mu\text{m}$ pad-limited die ($4.000~\text{mm}^2$, 3.79\% standard-cell utilization). Compared with the 23 December 2026 baseline that exhibited 8 slow-corner setup violations, 2,441 Magic DRC errors, and 15,378 illegal overlaps, the audited \texttt{CAND1} run achieves zero setup and hold violations across fast, typical, and slow PVT corners at the provisional 100~MHz target (slow setup slack $+0.169$~ns; fast hold slack $+0.106$~ns; register-to-register slow-corner slack $+2.882$~ns, $f_{\max} = 140.49$~MHz), with clean Magic DRC, KLayout DRC (\texttt{main}), detailed-routing DRC, Netgen LVS, antenna, density, and XOR checks. Remaining limitations—including one maximum-fanout violation per corner, provisional 6~fF output-load assumptions, and run-reproducibility gaps—are explicitly documented.\\[0.4em]
+      \textbf{Index Terms:} PWM controller, ASIC physical design, RTL-to-GDSII, IHP SG13G2, LibreLane, OpenROAD, Yosys, KLayout, Magic, Netgen, static timing analysis, DRC, LVS.
+    }%
+  }
+  \vspace{12pt}
+}]
+
+\section{Introduction and Design Context}
+The four-channel PWM Master Controller (\texttt{pwm\_master\_controller}) was developed for the MNE303 Digital IC Design practical evaluation (Theme P5)~\cite{handout}. The RTL core implements four independent 16-bit PWM channels with edge-aligned and center-aligned modes, a shared 16-bit clock-enable prescaler, a 16-bit parallel register interface with combinational read-back, and a complementary output pair on channel~0 with 8-bit programmable dead-time. All registers share a single system clock with active-low asynchronous reset, totaling 262 flip-flops in the RTL core plus 2 flip-flops in the ASIC reset synchronizer (264 sequential cells).
+
+This document presents the complete physical-design flow from RTL to GDSII in IHP SG13G2, superseding the preliminary ASIC section of the team report (which recorded the 23 December 2026 baseline) with the audited \texttt{CAND1} full-chip run of 26 December 2026, including padframe architecture, closure methodology, layout and heatmap analyses, timing verification, artifact checksums, and qualification boundaries.
+
+\section{Target Technology, Toolchain, and Workspace}
+The implementation targets the open-source IHP SG13G2 130~nm BiCMOS PDK (pinned revision \texttt{e73adb4045731ddec21634146d536380057f6a26}) using the LibreLane \texttt{Chip} flow inside a Nix-managed environment (\texttt{flake.lock}) derived from the official IHP SG13G2 LibreLane full-chip template. The workspace lives under \texttt{asic/ihp\_sg13g2/} in the team repository~\cite{repo} and references the frozen team RTL in \texttt{rtl/} directly without duplication.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Recorded Toolchain and PDK Versions (Run \texttt{CAND1})}
+\label{tab:toolchain}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tool / Asset} & \textbf{Version} & \textbf{Role in Flow} \\
+\midrule
+LibreLane & \texttt{v3.1.0.dev8} & 83-stage \texttt{Chip} flow orchestration \\
+Yosys & \texttt{0.70} (\texttt{28ba3cb}) & Logic synthesis \& SG13G2 mapping \\
+OpenROAD / STA & \texttt{26Q4} / \texttt{3.1.0} & Floorplan, PDN, PnR, CTS, RCX, STA \\
+KLayout & \texttt{0.30.13} & Primary GDSII, seal ring, fill, DRC, XOR \\
+Magic & \texttt{8.3.706} & Secondary GDSII, DRC, SPICE extraction \\
+Netgen & \texttt{1.5.331} & Layout-versus-schematic (LVS) \\
+IHP-Open-PDK & \texttt{e73adb40...} & \texttt{sg13g2\_stdcell} \& \texttt{sg13g2\_io} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Full-Chip Architecture, Wrapper, and 52-Pad Ring}
+The full-chip hierarchy consists of three wrapper modules around the frozen RTL core: \texttt{chip\_top.sv} instantiates the 52 I/O and supply pad cells; \texttt{chip\_core.sv} maps the 21-bit input bus (\texttt{input\_in[0] = we}, \texttt{[4:1] = addr[3:0]}, \texttt{[20:5] = wdata[15:0]}) and 21-bit output bus (\texttt{output\_out[15:0] = rdata[15:0]}, \texttt{[19:16] = pwm\_out[3:0]}, \texttt{[20] = pwm0\_n}) to \texttt{pwm\_master\_controller}; and \texttt{reset\_sync.sv} implements a two-flip-flop synchronizer (\texttt{ASYNC\_REG = "TRUE"}) providing asynchronous reset assertion and synchronous deassertion to the core clock.
+
+Each of the 52 pads is paired with a custom $70 \times 70~\mu\text{m}$ Metal3-start bondpad (\texttt{bondpad\_70x70\_m3start}) placed at offset $(5, -70)~\mu\text{m}$. Separate core (1.2~V nominal: $2\times$ \texttt{VDD}, $2\times$ \texttt{VSS}) and I/O (3.3~V nominal: $2\times$ \texttt{IOVDD}, $2\times$ \texttt{IOVSS}) supply rails are distributed around the pad ring (Table~\ref{tab:pinout}).
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Exact 52-Pad Ring Pinout Distribution}
+\label{tab:pinout}
+\begin{tabularx}{\linewidth}{@{}lr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Side} & \textbf{Pads} & \textbf{Ordered Pad Cells \& Signal Mapping} \\
+\midrule
+\textbf{South} & 13 & \texttt{clk\_PAD}, \texttt{rst\_n\_PAD}, \texttt{input\_PAD[0]} (\texttt{we}), \texttt{[4:1]} (\texttt{addr[3:0]}), \texttt{[8:5]} (\texttt{wdata[3:0]}), \texttt{VDD[0]}, \texttt{VSS[0]} \\
+\textbf{East}  & 14 & \texttt{input\_PAD[20:9]} (\texttt{wdata[15:4]}), \texttt{IOVDD[0]}, \texttt{IOVSS[0]} \\
+\textbf{North} & 13 & \texttt{output\_PAD[10:0]} (\texttt{rdata[10:0]}), \texttt{VDD[1]}, \texttt{VSS[1]} \\
+\textbf{West}  & 12 & \texttt{output\_PAD[15:11]} (\texttt{rdata[15:11]}), \texttt{[19:16]} (\texttt{pwm\_out[3:0]}), \texttt{[20]} (\texttt{pwm0\_n}), \texttt{IOVDD[1]}, \texttt{IOVSS[1]} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Design Closure Methodology (Baseline to CAND1)}
+Between the 23 December 2026 baseline and the audited \texttt{CAND1} run (26 December 2026), three targeted engineering fixes resolved all setup timing violations, Magic DRC errors, and illegal overlaps (Table~\ref{tab:closure}):
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Custom Metal3-start bondpad:} Replacing \texttt{bondpad\_70x70\_novias} with \texttt{bondpad\_70x70\_m3start} (\texttt{EXTRA\_GDS} / \texttt{EXTRA\_LEFS}) eliminated pad-level recommended-rule and via-stack conflicts.
+  \item \textbf{Magic compatibility and ESD-cell flattening:} Supplying project-local Magic setup files (\texttt{compat/magic/ihp-sg13g2.magicrc}, \texttt{.tech}, \texttt{.tcl}) and flattening three IHP pad-protection subcells via \texttt{MAGIC\_GDS\_FLATGLOB} (\texttt{sg13g2\_Clamp\_P2N2D}, \texttt{sg13g2\_LevelUpInv}, \texttt{sg13g2\_RCClampInverter}) drove Magic DRC from 2,441 to 0 and illegal overlaps from 15,378 to 0.
+  \item \textbf{Post-GRT timing closure:} Enabling \texttt{RUN\_POST\_GRT\_DESIGN\_REPAIR: true}, \texttt{RUN\_POST\_GRT\_RESIZER\_TIMING: true}, and \texttt{GRT\_RESIZER\_SETUP\_SLACK\_MARGIN: 0.2} eliminated all 8 slow-corner setup violations.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Baseline (23 Dec 2026) vs.\ \texttt{CAND1} (26 Dec 2026) Closure}
+\label{tab:closure}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrl@{}}
+\toprule
+\textbf{Metric / Signoff Check} & \textbf{Baseline} & \textbf{CAND1} & \textbf{Status} \\
+\midrule
+Slow setup slack (all) & $-0.350$~ns (8) & $+0.169$~ns (0) & Closed \\
+Slow setup TNS & $-1.205$~ns & $0.000$~ns & Closed \\
+Fast hold slack & $+0.106$~ns (0) & $+0.106$~ns (0) & Met \\
+Magic DRC markers & 2,441 & 0 & Closed \\
+Magic illegal overlaps & 15,378 & 0 & Closed \\
+KLayout DRC / LVS / Ant. & Pass / Pass / Pass & 0 / Pass / 0 & Clean \\
+Max-fanout vio.\ (lim.\ 10) & 1 & 1 & Open \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Full-Chip Layout, Clock Tree, and Physical Analysis}
+Fig.~\ref{fig:fullchip} compares the routed full-chip layout prior to CMP dummy metal fill against the final KLayout GDSII view containing the outer seal ring, 52 bondpads, core power ring, and uniform metal fill across the $2000 \times 2000~\mu\text{m}$ die. Because the 52-pad perimeter sets the die size, the 4,141 standard cells occupy a compact cluster near the center of the $1199.52 \times 1198.26~\mu\text{m}$ core (3.79\% utilization), leaving abundant routing tracks and zero congestion.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6FdOntxmK4w69PJhDKnFt-GnlckzSOIOCQXBwkuj0gxv_xiYuU8aOWRBjbZkNf6ktZONYduJJemTEP7Qm-4K534vdXk8Bsl72nxyhvcXfWSR4yO5ySeUxxK9IKb4odMflLw83d14S-FGzLUpfgLwXKyCubDQpLwL_s1hkuahHlrjJ5p3QrsbzbxI8J1u9jeOstif003Tc4N7xO6AguE9vgxdaYbadRimtptAfocKHcRByzdwUxz0iuJhYUOD9nG9Y9h0zafMpgM4swTvjy4kYssIcAaBML7A=s0}
+  \caption{Full-chip routed layout (pre-fill view)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6ksfX1Rx1nH9zlH1VDCNseIp9sdXPAGVrda7lHOyQmKg7ygPa53JHUGDrkklY9ifohO6fLTtyeqr-Z4PK8vEvLao57_1SycI_WzvbzLPgHEL_C_Z_3pzWrMoEbMWqrVGaxDJPKt84872mhwfRIAlm0dktKzg-f8p82ImNVTdT9HzWJpwgXSdWlIo_XbmD-cmK4auof_6QLaG8uh5H8jTJCOBbWjON0rYYXSoLmPqJKC3ARsEYm_5fZb_mik6Cbn6rdyidLV2iS1y6UTQovw3E0XgwdnKpPx3s=s0}
+  \caption{Final GDSII with seal ring and CMP metal fill}
+\end{subfigure}
+\caption{Full-chip physical layout of \texttt{chip\_top} in IHP SG13G2 ($2000 \times 2000~\mu\text{m}$ die, 52 pads with \texttt{bondpad\_70x70\_m3start}, core power ring, and centered PWM standard-cell logic).}
+\label{fig:fullchip}
+\end{figure*}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T4rmtk07kfpqNIQKRdenF1fbM4YpEegi7vY-BWcza1G-Pziwm2NZCtTIB5MtTd4xjg0-_bJihr-Uw8SPpQjkk1i8jWd4CM_DTBnliADSvJxkzIilxIWNRxWi6FG8yKic8PASQclGNY7PhRcS2hUmWOv6GUDLGV_3bdU70Zo5SphHk1O8oQhbZOMDGJN7QQUvsuA6uKS-zEiZPm5DQI61BI470XvpDFhXdAaVXSGBp0qg_PFWaid48KIYf9-2xLRgZBBYCQjBRXkiKhEUrzHaajK6EJH2qhYME4=s0}
+\caption{Post-CTS clock tree topology for \texttt{clk\_PAD} (49 clock buffers and 4 clock inverters driving 264 sequential endpoints). Insertion delay spans $\approx 0.00$~ns to $0.46$~ns, with worst-case slow-corner skew of $+0.313$~ns (setup) and $-0.419$~ns (hold).}
+\label{fig:cts}
+\end{figure}
+
+Figs.~\ref{fig:density} and~\ref{fig:powerir} present zoomed OpenROAD heatmaps of the active standard-cell core. Placement density peaks locally within the central logic cluster while remaining well-balanced across the 317 \texttt{CoreSite} rows; pin density reaches a local maximum of 31.3 pins per bin without causing detailed-routing DRC errors. Power density peaks at $2.578~\mu\text{W}$ per bin in the switching core, while the typical-corner static IR-drop heatmap shows a local core peak of $71.5~\mu\text{V}$ (and a worst-case global \texttt{VDD} drop of $0.349$~mV, or 0.03\% of 1.20~V).
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6SfrkfGbSjkYCKp-QGwqPPchn4CRnqlEnasA4UeBR3RbB4kdT5lRY65rlDECliXJRSKoTe5UnzBLmbgACkdmY1UrK79NuN3WenQ85bmDRw26vDybreo5e3ZLURTwhFUSroi2JAO_Qmjm-sW95PWZlhs-y1xRvd82uJD5Jvd4MU8XHW5SqI-c8fQqorVHjSLpIOAW-OwTmYXkVnHPBqVCJkKWgz9FodiAuE5corHFmDrBmOCpqCfz7caPz72_VFAWjUrwNu48eWGZlHycsxGwNswCaPUn060w=s0}
+  \caption{Core placement density (0--100\% scale)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T48X2i9zj3DwMFu7Ko3gwjhEcD8_LWyXDtA0YKS9mSPS6zb38Zt4zQ7xePX0PtqWrvskwbopl_eH1qlbMSzmvTWcYnGbYsMZ2RcIw_Uf9cI_6L5hNEVvyGwdQLU0l345h9ti8bne6P9rx0KaaH7ux4K2QRQFOHlARFgjU7bWdCaLzLQur_lOwaElncu_AMCq38crmevMDrpta5kNINL9tqO2G3u8sjTO5qplTxych9u8cOY4P36nnwgYGjM-cFe3uvyDjz42z55lZMAecO5uDxgFEn9NbK0hA=s0}
+  \caption{Core pin density (0--31.3 pins/bin)}
+\end{subfigure}
+\caption{Zoomed OpenROAD physical-density heatmaps over the centered \texttt{pwm\_master\_controller} standard-cell cluster and core PDN stripes.}
+\label{fig:density}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T6fxbklbKwi5PrH7kCGbrU1oKDd9KZBUw5O6gbox2b5oy0W4t1UY0Sv4Y7U8WKA653DZm71AcQT-SMeoREQQLgSShtkWfEiLM9n1VFtN0pVSmY0KRxcxUqPAppP5Gl3oGu6DWszyp2eC_dZNx04hM6xFrhvO-qV_zvWmQSGLRcCl9V7rzYegUdRkSJyUzMYd9zKBjbI5TGQpa4ewnBBEbKRglhjw1EdKE9BaGdJ1sTnOOZi0atmVEkrFhSxndL5apu1jRxXmg9bObmYS66jTeq_15tBkcnrmjE=s0}
+  \caption{Power density (0.004--2.578~$\mu$W/bin)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{../results/CAND1/figures/https://lh3.googleusercontent.com/gg/AATV_T7DRbyunV8n3_J6SousfqtgazgpX4GLjb5PN1g7FBJ4wih9Jec10HPfGPtwNxDAPlw3RQ0ylUIC0hhbSr6mYp7VeVGr44mSB4ZZLT6U7qm9EoKoAg7WCeN6cdTyNMjjn3xxVKblpNK0WNthYGqGfsAoPyy3-s3UHHnopobIf8xqdLbRphSs7EXrKNmaq6npucW4ft4OG0NdObI0adUNA2nMunoMIoe3X39BJfnKdELZF7w2oBbvDZBHAutFPueUBtgZjZAZQdDh1gci-E6KYAeRkhoxJmoPtZo=s0}
+  \caption{Static IR-drop (0--71.5~$\mu$V local scale)}
+\end{subfigure}
+\caption{Zoomed power-density and typical-corner static IR-drop heatmaps. IR-drop is indicative only because \texttt{VSRC\_LOC\_FILES} was not supplied.}
+\label{fig:powerir}
+\end{figure*}
+
+\section{Timing Constraints and Post-Route STA Results}
+Post-route static timing analysis was executed across fast, typical, and slow PVT corners using \texttt{chip\_top.sdc}: 10.0~ns clock period (100~MHz) on \texttt{clk\_pad/p2c}, 0.25~ns clock uncertainty, 0.15~ns clock transition, $\pm 5\%$ timing derating, 2.0~ns maximum input delay, 0~ns minimum input delay, 2.0~ns output delay, false path on \texttt{rst\_n\_PAD}, and \texttt{OUTPUT\_CAP\_LOAD = 6} (6~fF). Because 6~fF is much lighter than a typical packaged PCB load, timing closure applies strictly to these provisional SDC assumptions.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\texttt{CAND1} Post-Route Static Timing Analysis Across PVT Corners (Times in ns)}
+\label{tab:sta}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrrr@{}}
+\toprule
+\textbf{PVT Corner} & \textbf{Setup WS} & \textbf{R2R Setup} & \textbf{Setup Vio.} & \textbf{Hold WS} & \textbf{Hold Vio.} & \textbf{$f_{\max}$ (MHz)} & \textbf{Fanout Vio.} \\
+\midrule
+Fast (1.32~V, $-40^\circ$C)  & $+3.708$ & $+6.879$ & 0 & $+0.106$ & 0 & 320.41 & 1 \\
+Typical (1.20~V, $25^\circ$C) & $+2.603$ & $+5.427$ & 0 & $+0.284$ & 0 & 218.67 & 1 \\
+Slow (1.08~V, $125^\circ$C)  & $+0.169$ & $+2.882$ & 0 & $+0.601$ & 0 & 140.49 & 1 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Critical-path analysis:} The limiting slow-corner setup path ($+0.169$~ns slack) is the combinational read path from \texttt{input\_PAD[4]} (\texttt{addr[3]}) through the 16-to-1 read multiplexer to \texttt{output\_PAD[1]} (\texttt{rdata[1]}): 2.000~ns input external delay + 3.444~ns input pad and core logic + 2.136~ns output pad = 7.581~ns arrival vs.\ 7.750~ns required. Internal register-to-register paths retain $+2.882$~ns slack ($f_{\max} = 140.49$~MHz). The limiting fast-corner hold path ($+0.106$~ns slack) runs between the two reset-synchronizer flip-flops (\texttt{\_6649\_} $\rightarrow$ \texttt{hold334} $\rightarrow$ \texttt{\_6650\_}). Zero max-slew and zero max-capacitance violations occur in all corners; one max-fanout violation (limit 10) remains open.
+
+\section{Area, Routing, Power, and Physical Verification}
+Table~\ref{tab:metrics} summarizes the implementation metrics from \texttt{CAND1}, and Table~\ref{tab:physver} records the physical-verification and KLayout metal-density results. Post-global-route antenna checks initially flagged input and reset nets, which were fully resolved by inserting 29 antenna diodes (30 total antenna cells), achieving zero OpenROAD and zero KLayout antenna violations.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{\texttt{CAND1} Area, Cell, Routing, and Power Summary}
+\label{tab:metrics}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{Category / Metric} & \textbf{Recorded Value} \\
+\midrule
+Die area ($2000 \times 2000~\mu\text{m}$) & $4.000~\text{mm}^2$ \\
+Core area ($1199.52 \times 1198.26~\mu\text{m}$) & $1.437~\text{mm}^2$ \\
+Standard cells / area & 4,141 / $54,468.3~\mu\text{m}^2$ \\
+Standard-cell utilization & 3.79\% \\
+Sequential cells (flip-flops) & 264 \\
+Combinational / buffers / inverters & 2,581 / 458 / 157 \\
+Timing-repair / clock / antenna cells & 598 / 53 / 30 \\
+Total instances (incl.\ 111,417 fill) & 115,803 \\
+Routed nets (special nets) & 4,124 (48) \\
+Total routed wirelength / vias & $202,444~\mu\text{m}$ / 27,089 \\
+Total power (int.\ / sw.\ / leak.) & 1.39~mW (1.08 / 0.22 / 0.09) \\
+Worst static IR drop (\texttt{VDD} / \texttt{VSS}) & 0.349~mV / 0.091~mV \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{\texttt{CAND1} Physical Verification and Metal Density}
+\label{tab:physver}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Check} & \textbf{Result} & \textbf{Details} \\
+\midrule
+DRT / Magic / KLayout DRC & \textbf{0/0/0} & Clean across 6 DRT iters, Magic, and KLayout \texttt{main} \\
+Illegal overlaps / XOR & \textbf{0 / 0} & Zero differences (XOR before seal-ring/filler) \\
+Netgen LVS & \textbf{Pass} & Circuits match uniquely (stdcells black-boxed) \\
+OpenROAD / KLayout Ant. & \textbf{0 / 0} & Cleared after 29 antenna diodes inserted \\
+Disconnected pins / PDN & \textbf{0 / 0} & \texttt{VDD} and \texttt{VSS} grids connected \\
+KLayout Metal Density & \textbf{0} & M1 50.26\%, M2 41.50\%, M3 47.75\%, M4 48.78\%, M5 49.30\% (35--60\%); TM1 48.16\%, TM2 45.98\% (25--70\%); LBE 0.00\% ($\le 20\%$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Final Deliverables, Limitations, and Qualification Status}
+The \texttt{CAND1} run generated complete physical and electrical outputs under \texttt{librelane/runs/CAND1/final/}: \texttt{chip\_top.gds} (47.82~MB), \texttt{chip\_top.klayout.gds} (45.68~MB), \texttt{chip\_top.magic.gds} (56.94~MB), \texttt{chip\_top.odb} (35.08~MB), \texttt{chip\_top.def} (14.57~MB), \texttt{chip\_top.pnl.v} (6.83~MB), \texttt{chip\_top.nom.spef} (5.92~MB), and \texttt{chip\_top.nl.v} (4.15~MB). Recorded SHA-256 checksums for the final GDSII views are:
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+  \item \texttt{final/gds/chip\_top.gds}:\\ \texttt{\scriptsize d8a59f9d230f5e0a1dc2f3571f205d49e9c74cb54fb91ef683cb63dba8da9d16}
+  \item \texttt{final/klayout\_gds/chip\_top.klayout.gds}:\\ \texttt{\scriptsize cc67b2f87913725d455813ef269986bc4fef130fbc8f627cfcc93a20b89374ef}
+  \item \texttt{final/mag\_gds/chip\_top.magic.gds}:\\ \texttt{\scriptsize c226e99ad9c4ef45fde44076494e70eeb9a75c70d271b99949d88f68ae6397b5}
+\end{itemize}
+
+\textbf{Limitations and Qualification Status:} \texttt{CAND1} should be classified as a \emph{completed educational full-chip ASIC implementation}, not a fabrication-ready foundry signoff. Open items include: (1) run reproducibility—\texttt{CAND1} was resumed from \texttt{KLayout.Filler} with untracked \texttt{compat/} and candidate YAML files; (2) provisional 6~fF output-load assumptions; (3) one remaining maximum-fanout violation per corner; (4) 112 Verilator lint warnings and 10 skipped \texttt{DRT-0349} LEF58 enclosure rules without \texttt{CUTCLASS}; (5) disabled formal equivalence checking (\texttt{Yosys.EQY}) and no post-route SDF simulation in the audit; (6) final GDS timestamps (23:59) later than the KLayout DRC log (21:51); and (7) non-evidenced foundry signoff checks (ESD, latch-up, electromigration, dynamic IR-drop, and package modeling).
+
+\begin{thebibliography}{9}
+\bibitem{handout} M. Bakiri, ``MNE303 TP Mini-Project: Digital IC Design (RTL to GDS),'' course handout, ENSNN, Algeria.
+\bibitem{repo} Four-Channel PWM Controller Repository. [Online]. Available: \url{https://github.com/aminemons/PWM_Master_Controller}
+\end{thebibliography}
+
+\end{document}
