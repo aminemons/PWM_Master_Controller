@@ -15,6 +15,8 @@ iverilog -g2012 -Wall -s tb_boolean_led_top -o build/tb_board_servo \
     "${rtl[@]}" "$board/pwm_boolean_led_top.v" tb/tb_boolean_led_top.sv
 iverilog -g2012 -Wall -DLED_ONLY -s tb_boolean_led_top -o build/tb_board_led \
     "${rtl[@]}" "$board/led_only/pwm_boolean_led_top.v" tb/tb_boolean_led_top.sv
+iverilog -g2012 -Wall -s tb_boolean_timing -o build/tb_board_timing \
+    "${rtl[@]}" "$board/led_only/pwm_boolean_led_top.v" tb/tb_boolean_timing.sv
 
 pids=(); names=()
 run() { # run <log name> <binary> [plusargs]
@@ -27,6 +29,7 @@ run tb_karim_control         tb_karim_control
 run tb_pwm_master_controller tb_pwm_master_controller
 run tb_board_led             tb_board_led
 run tb_board_servo           tb_board_servo
+run tb_board_timing          tb_board_timing
 for n in 0 6 15; do run "tb_servo_$n" tb_board_servo "+servo=$n"; done
 
 status=0

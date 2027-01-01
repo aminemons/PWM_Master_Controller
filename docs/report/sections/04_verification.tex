@@ -3,9 +3,9 @@
 \owner{Top level: B.\ Abdelouahab --- Test Manager: R.\ Omar}
 The top level \code{pwm_master_controller} connects the register interface, the prescaler, four channels and the dead-time unit. It adds only the AND of the global and channel enables, and it disables the complementary pair if $P_0=0$. Channels 1 to 3 go directly to the outputs; channel~0 passes through the dead-time unit and is one clock cycle later.
 
-The integration testbench uses only the external ports. It programs four different channels, counts the high cycles in both modes, and checks the complementary pair, STATUS, the enables and the reset. The same test is repeated on two gate-level netlists from Yosys: one with generic gates and one mapped to the standard cells of the IHP process, both without delays. Table~\ref{tab:tests} summarizes the results, which were reproduced for this report with Icarus Verilog 12.0 and Yosys 0.52; the archived team run used versions 11.0 and 0.71 and gave the same counts.
+The integration testbench uses only the external ports. It programs four different channels, counts the high cycles in both modes, and checks the complementary pair, STATUS, the enables and the reset. The same test is repeated on two gate-level netlists from Yosys: one with generic gates and one mapped to the standard cells of the IHP process, both without delays. It also passes through the chip top of Section~\ref{sec:asic}, with the functional models of the pads. Table~\ref{tab:tests} summarizes the results, which were reproduced for this report with Icarus Verilog 12.0 and Yosys 0.52; the archived team run used versions 11.0 and 0.71 and gave the same counts.
 
-The three testbenches were also run in the Vivado simulator (Fig.~\ref{fig:vivtop}). The control test reports its 811 checks and ends at 8,211~ns, and the integration test ends at 3,601~ns; both times are identical in Icarus Verilog. The datapath test lasts 5.95~ms of simulated time. Its archived Vivado captures cover the first 10~\textmu s, so the complete count in Table~\ref{tab:tests} comes from Icarus Verilog.
+The three testbenches were also run in the Vivado 2026.1 simulator (Fig.~\ref{fig:vivtop}). The control test reports its 811 checks and ends at 8,211~ns, and the integration test ends at 3,601~ns; both times are identical in Icarus Verilog. The datapath test lasts 5.95~ms of simulated time. Its archived Vivado captures cover the first 10~\textmu s, so the complete count in Table~\ref{tab:tests} comes from Icarus Verilog.
 
 \begin{figure*}[tb]
 \centering
@@ -27,9 +27,11 @@ Control logic, RTL & 811 & pass & Icarus, Vivado\\
 Complete controller, RTL & 132 & pass & Icarus, Vivado\\
 Same, generic gates & 132 & pass & Icarus\\
 Same, IHP SG13G2 cells & 132 & pass & Icarus\\
+Same, RTL inside the chip top with pads & 132 & pass & Icarus\\
 Board wrapper, LED version & 41 & pass & Icarus\\
 Board wrapper, servo version & 33 & pass & Icarus\\
 Servo pulse, 3 positions & 9 & pass & Icarus\\
+Pin timing of the board, LED version & 7 & pass & Icarus\\
 \bottomrule
 \end{tabularx}
 \end{table}

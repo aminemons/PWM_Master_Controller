@@ -18,7 +18,7 @@ Mini-project of the module MNE303, EDA for Digital Circuits, ENSNN.
 | --- | --- |
 | Simulation | 595,418 datapath checks, 811 control checks and 132 integration checks pass |
 | Synthesis (Yosys) | 262 flip-flops, no latch; the netlist passes the same 132 checks with generic gates and with IHP cells |
-| FPGA | Runs on a RealDigital Boolean board (Spartan-7, 100 MHz); the LEDs match the simulation |
+| FPGA | Runs on a RealDigital Boolean board (Spartan-7); the LEDs match the simulation. 486 LUTs, 297 flip-flops, 100 MHz with +1.54 ns slack (Vivado 2026.1) |
 | ASIC | IHP SG13G2, 130 nm, 2 × 2 mm chip; 100 MHz with +0.17 ns slack in the slow corner; DRC, LVS and antenna clean |
 
 The ASIC run is an educational result, not a foundry signoff. Its limits are listed in the [run summary](asic/results/CAND1/SUMMARY.md).
@@ -47,7 +47,7 @@ The ASIC run is an educational result, not a foundry signoff. Its limits are lis
 | B. Abdelouahab | Architecture, integration | `rtl/pwm_master_controller.v`, `tb/tb_pwm_master_controller.sv` |
 | A. Allab | PWM datapath, Git | `rtl/amine/`, `tb/tb_amine_datapath.sv` |
 | Karim | Control logic | `rtl/karim/`, `tb/tb_karim_control.sv` |
-| R. Omar | Verification, FPGA | `fpga/`, `tb/tb_boolean_led_top.sv` |
+| Rouina Omar El Farouk | Verification, FPGA | `fpga/`, `tb/tb_boolean_led_top.sv` |
 | K. Abdelfatah | ASIC layout | `asic/` |
 
 ## Run it
@@ -55,9 +55,10 @@ The ASIC run is an educational result, not a foundry signoff. Its limits are lis
 All commands start from the repository root.
 
 ```bash
-bash run_sim.sh                                    # every RTL test, about 30 s
+bash run_sim.sh                                    # every RTL test, about one minute
 mkdir -p build && yosys -s scripts/synth.ys        # generic synthesis
 bash scripts/gate_test_ihp.sh                      # test on IHP cells, in IIC-OSIC-TOOLS
+bash scripts/chip_top_test.sh                      # test through the chip pads, in IIC-OSIC-TOOLS
 vivado -mode batch -source scripts/build_boolean.tcl -tclargs led_only
 make -C docs/report && make -C docs/report single  # report
 make -C docs/slides                                # slides

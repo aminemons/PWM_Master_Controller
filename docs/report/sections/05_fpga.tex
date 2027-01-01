@@ -3,7 +3,7 @@
 \owner{Owner: R.\ Omar --- board files and photographs supplied by B.\ Abdelouahab}
 The prototype uses a RealDigital Boolean board with a Spartan-7 XC7S50 and a 100~MHz oscillator. The wrapper \code{pwm_boolean_led_top} replaces the bus master: it synchronizes the reset button and the 16 switches, writes the registers after reset in the prescribed order, and rewrites the duty values when a switch changes.
 
-The prescaler is set to 99, which gives a tick of 1~\textmu s, and the dead-time to 10 cycles (100~ns). Each group of four switches sets one channel. For the LEDs, the period is 960 ticks (1.04~kHz) and the duty value is 64 times the switch value $n$, so that the duty cycle is $n/15$. LD0 to LD3 show \code{pwm_out} and LD4 shows \code{pwm0_n}.
+The prescaler is set to 99, which gives a tick of 1~\textmu s, and the dead-time to 10 cycles (100~ns). Each group of four switches sets one channel. For the LEDs, the period is 960 ticks (1.04~kHz) and the duty value is 64 times the switch value $n$, so that the duty cycle is $n/15$. In simulation, $n=8$ gives a period of 960.0~\textmu s, LD0 high for 511.9~\textmu s, LD4 high for 447.9~\textmu s, and both low for 100~ns at each change. LD0 to LD3 show \code{pwm_out} and LD4 shows \code{pwm0_n}.
 
 \begin{figure*}[t]
 \centering
@@ -38,4 +38,22 @@ Fig.~\ref{fig:board} and Table~\ref{tab:board} compare the board with a simulati
 
 The photographs agree with the LED version of the wrapper (\code{fpga/boolean/led_only}): in (a), LD3 is as bright as LD2. In the current version, channel~3 drives a servo connector instead and LD3 would be on for only 6.9\,\% of the time. It is programmed with a period of 20~ms and a pulse of $1000+64n$~\textmu s. The simulated pulse is 1.000, 1.384 and 1.960~ms for $n=0$, 6 and 15. This version has not yet been documented on the board.
 
-A Yosys synthesis for the 7-series family estimates 545 look-up tables and 304 flip-flops for the current wrapper with the controller, which is below 2\,\% of the XC7S50. These are estimates, not Vivado results.
+\begin{table}[!htb]
+\caption{Vivado 2026.1 results after routing, servo version}\label{tab:vivado}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Look-up tables & 486 of 32,600 (1.49\,\%)\\
+Flip-flops & 297 of 65,200 (0.46\,\%)\\
+Latches, block RAM, DSP & 0\\
+Worst setup slack at 100~MHz & $+1.54$~ns\\
+Worst hold slack & $+0.18$~ns\\
+Failing paths & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Vivado implements the current version with 1.5\,\% of the look-up tables of the XC7S50 and meets 100~MHz (Table~\ref{tab:vivado}). The critical path goes from the PERIOD0 register to the counter of channel~0. It takes 8.43~ns, 3.48~ns in logic and 4.95~ns in routing, because the end of the frame is computed from the period in the same clock cycle. The switches and the LEDs have no delay constraint: the switches pass through two synchronization flip-flops, and the LEDs need no timing.

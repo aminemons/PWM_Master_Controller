@@ -11,13 +11,13 @@
 \vspace{1.2cm}
 {\sffamily\color{navy}\fontsize{19}{25}\selectfont Design and Implementation of a Four-Channel PWM Controller: From RTL to GDSII\par}
 \vspace{0.6cm}
-{\sffamily\bfseries\small Berkane Abdelouahab \quad Allab Amine \quad Abed Abdelkarim \quad R.\ Omar \quad Kaboub Abdelfatah\par}
+{\sffamily\bfseries\small Berkane Abdelouahab \quad Allab Amine \quad Abed Abdelkarim \quad Rouina Omar El Farouk \quad Kaboub Abdelfatah\par}
 \vspace{0.25cm}
 {\sffamily\scriptsize National School of Nanoscience and Nanotechnology (ENSNN), Algeria --- Master 2 Micro and Nanoelectronics\par
 Module MNE303, EDA for Digital Circuits --- supervised by Dr.\ M.\ Bakiri (CDTA)\par}
 \vspace{0.45cm}
 \begin{absbox}
-\textbf{\color{navy}Abstract.} This report presents a \textbf{four-channel PWM controller} taken from specification to an FPGA prototype and to a full-chip GDSII layout. Each channel has a 16-bit period and duty cycle and an \textbf{edge-aligned or center-aligned} mode. Channel~0 also drives a \textbf{complementary output with programmable dead-time}, and all settings are written through a \textbf{16-bit register interface}. Three self-checking testbenches pass with 595,418, 811 and 132 checks, and the integration test passes again on the synthesized netlist. The controller runs on a Spartan-7 board, where the LED states agree with the simulated wrapper for every photographed switch setting. The final full-chip run in IHP SG13G2 meets 100~MHz in all three corners under provisional I/O constraints, with no reported design-rule, LVS or antenna error. It is an educational result and not a foundry signoff.
+\textbf{\color{navy}Abstract.} This report presents a \textbf{four-channel PWM controller} taken from specification to an FPGA prototype and to a full-chip GDSII layout. Each channel has a 16-bit period and duty cycle and an \textbf{edge-aligned or center-aligned} mode. Channel~0 also drives a \textbf{complementary output with programmable dead-time}, and all settings are written through a \textbf{16-bit register interface}. Three self-checking testbenches pass with 595,418, 811 and 132 checks, and the integration test passes again on the synthesized netlist. The controller runs on a Spartan-7 board with 1.5\,\% of the look-up tables and meets 100~MHz; the LED states agree with the simulated wrapper for every photographed switch setting. The final full-chip run in IHP SG13G2 meets 100~MHz in all three corners under provisional I/O constraints, with no reported design-rule, LVS or antenna error. It is an educational result and not a foundry signoff.
 
 \smallskip
 \textbf{\color{navy}Index Terms.} PWM, Verilog, register interface, dead-time, self-checking testbench, FPGA, IHP SG13G2, LibreLane, RTL-to-GDSII.

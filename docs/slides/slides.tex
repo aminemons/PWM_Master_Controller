@@ -1,10 +1,10 @@
-% Defence slides (15 min): latexmk -pdf slides.tex
+% Presentation of 3 January 2027 (20 min): latexmk -pdf slides.tex
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,booktabs,array,graphicx,amsmath,tikz}
 \usetikzlibrary{arrows.meta,fit,positioning,calc}
-\graphicspath{{../report/figures/}{../images/board/}{../images/layout/}}
+\graphicspath{{../report/figures/}{../images/board/}{../images/layout/}{../../asic/results/CAND1/figures/}}
 \definecolor{navy}{RGB}{0,33,71}
 \definecolor{teal}{RGB}{0,136,145}
 \definecolor{abstractbg}{RGB}{244,247,249}
@@ -25,9 +25,9 @@
 \begin{tikzpicture}[remember picture,overlay]\fill[teal] (current page.north west) rectangle ([xshift=5mm]current page.south west);\end{tikzpicture}
 \vspace{12mm}\hspace*{6mm}\begin{minipage}{0.88\textwidth}
 {\fontsize{22}{28}\selectfont\color{navy}Four-Channel PWM Controller\\From RTL to GDSII\par}\vspace{8mm}
-{\small\bfseries Berkane Abdelouahab, Allab Amine, Abed Abdelkarim, R.\ Omar, \mbox{Kaboub Abdelfatah}\par}\vspace{3mm}
+{\small\bfseries\raggedright Berkane Abdelouahab, Allab Amine, Abed Abdelkarim, \mbox{Rouina Omar El Farouk}, \mbox{Kaboub Abdelfatah}\par}\vspace{3mm}
 {\small MNE303, EDA for Digital Circuits. Supervised by Dr.\ M.\ Bakiri\par
-National School of Nanoscience and Nanotechnology (ENSNN)\par}
+National School of Nanoscience and Nanotechnology (ENSNN). 3 January 2027\par}
 \end{minipage}
 \end{frame}
 
@@ -44,8 +44,18 @@ Open-source ASIC flow & IHP SG13G2 with LibreLane\\\bottomrule
 \end{tabular}
 \end{frame}
 
-\begin{frame}{Each stage has one owner and one output \who{Abdelouahab}}
-\centering\resizebox{!}{0.72\textheight}{\input{../report/figures/fig_flow}}
+\begin{frame}{Each member owns one part of the flow \who{Abdelouahab}}
+\centering\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Member} & \textbf{Part} & \textbf{Result}\\\midrule
+Berkane Abdelouahab & Architecture, integration & Register map, top level, board files\\
+Allab Amine & RTL datapath, Git & Prescaler and PWM channel with its test\\
+Abed Abdelkarim & RTL control logic & Registers and dead-time unit with their test\\
+Rouina Omar El Farouk & Verification, FPGA & Integration test and board demo\\
+Kaboub Abdelfatah & ASIC physical design & Full-chip layout in IHP SG13G2, 130 nm\\\bottomrule
+\end{tabular}
+\vspace{6mm}
+
+\normalsize Ports and register map were fixed first, so the parts could be built in parallel
 \end{frame}
 
 \begin{frame}{One register block configures the prescaler and four channels \who{Abdelouahab}}
@@ -77,6 +87,16 @@ Open-source ASIC flow & IHP SG13G2 with LibreLane\\\bottomrule
 \end{columns}
 \end{frame}
 
+\begin{frame}{The datapath test checks every tick: 595,418 checks pass \who{Amine}}
+\centering\includegraphics[width=0.94\textwidth]{vivado_datapath.png}\\[1mm]
+{\footnotesize Vivado simulation, edge-aligned, $P=8$: the output is high for 6 of 8 ticks, then 7 of 8, then always}\\[5mm]
+\begin{minipage}{0.88\textwidth}\begin{itemize}\setlength\itemsep{4pt}
+\item All periods from 0 to 12 with every duty value, in both modes
+\item Largest period, 65,535, and dividers 1, 2, 8 and 65,536
+\item Pause without tick, disabled channel, asynchronous reset
+\end{itemize}\end{minipage}
+\end{frame}
+
 \begin{frame}{Control: 12 registers, all outputs disabled after reset \who{Karim}}
 \centering\footnotesize\begin{tabular}{@{}llll@{}}\toprule
 \textbf{Address} & \textbf{Register} & \textbf{Fields} & \textbf{Reset}\\\midrule
@@ -105,6 +125,19 @@ Open-source ASIC flow & IHP SG13G2 with LibreLane\\\bottomrule
 \end{columns}
 \end{frame}
 
+\begin{frame}{The control test covers registers and dead-time: 811 checks pass \who{Karim}}
+\begin{columns}[c]
+\begin{column}{0.62\textwidth}\centering\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{vivado_control.png}\\[1mm]
+{\footnotesize Vivado simulation, ends at 8,211 ns as in Icarus Verilog}\end{column}
+\begin{column}{0.34\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\item Reset values, field decoding, unused bits
+\item Writes to STATUS and to reserved addresses are ignored
+\item Delays of 0, 1, 2 and 255 cycles
+\item The test stops if both outputs are ever high together
+\end{itemize}\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{All self-checking tests pass at RTL and gate level \who{Omar}}
 \centering\begin{tabular}{@{}lrl@{}}\toprule
 \textbf{Test} & \textbf{Checks} & \textbf{What it proves}\\\midrule
@@ -112,7 +145,7 @@ Datapath & 595,418 & every tick against a computed reference\\
 Control logic & 811 & decoding, reset, delays of 0, 1, 2, 255\\
 Complete controller & 132 & four channels through the external ports\\
 Gate-level netlist & 132 & generic gates and IHP cells\\
-Board wrapper & 83 & switches, LEDs and servo pulse\\\bottomrule
+Board wrapper & 90 & switches, LEDs, servo pulse, pin timing\\\bottomrule
 \end{tabular}
 \vspace{5mm}
 
@@ -124,6 +157,25 @@ One command runs the RTL tests: \texttt{bash run\_sim.sh}
 {\footnotesize Registers written and read back, then four channels start: 25, 50, 75 and 100\,\%}\\[2.5mm]
 \includegraphics[width=0.80\textwidth]{vivado_pair.png}\\[1mm]
 {\footnotesize Complementary pair: 3 cycles high, 2 cycles of dead-time. Same end time as Icarus Verilog: 3,601 ns}
+\end{frame}
+
+\begin{frame}{The FPGA build meets 100 MHz with 1.5\,\% of the LUTs \who{Omar}}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}\centering\small\begin{tabular}{@{}lr@{}}\toprule
+\textbf{Vivado 2026.1, after routing} & \\\midrule
+Look-up tables & 486 (1.49\,\%)\\
+Flip-flops & 297 (0.46\,\%)\\
+Latches, block RAM, DSP & 0\\
+Worst setup slack & $+1.54$ ns\\
+Worst hold slack & $+0.18$ ns\\
+Failing paths & 0\\\bottomrule
+\end{tabular}\end{column}
+\begin{column}{0.44\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\item Boolean board, Spartan-7 XC7S50
+\item Critical path: PERIOD0 register to the counter of channel 0, 8.43 ns
+\item Version with the servo on channel 3
+\end{itemize}\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{On the board, the LEDs match the simulation \who{Omar}}
@@ -153,6 +205,22 @@ Hold BTN0 & all outputs off\\\bottomrule
 \end{columns}
 \end{frame}
 
+\begin{frame}{LibreLane takes the same RTL to a full chip \who{Abdelfatah}}
+\centering
+\begin{tikzpicture}[font=\footnotesize,s/.style={draw=teal,fill=abstractbg,rounded corners=2pt,minimum width=2.15cm,minimum height=1.25cm,align=center},a/.style={-{Stealth[length=2mm]},teal,thick}]
+\node[s] (a) {Synthesis\\Yosys}; \node[s,right=4mm of a] (b) {Floorplan\\52 pads, power};
+\node[s,right=4mm of b] (c) {Placement}; \node[s,right=4mm of c] (d) {Clock tree}; \node[s,right=4mm of d] (e) {Routing\\timing repair};
+\node[s,fill=teal!15,right=4mm of e,minimum width=1.6cm] (f) {GDSII};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[a] (\x)--(\y);
+\end{tikzpicture}\\[7mm]
+\begin{minipage}{0.90\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\item Process: IHP SG13G2, 130 nm, open PDK. Target: 100 MHz
+\item Added for the chip: 44 signal pads, 8 supply pads, bondpads and a reset synchronizer
+\item The chip top with its pads passes the same 132 integration checks
+\item Checks at the end: timing in three corners, DRC, LVS, antenna
+\end{itemize}\end{minipage}
+\end{frame}
+
 \begin{frame}{The final chip layout is $2\times2$ mm and limited by its pads \who{Abdelfatah}}
 \begin{columns}[c]
 \begin{column}{0.34\textwidth}\centering\includegraphics[height=0.60\textheight]{chip_top.png}\end{column}
@@ -167,6 +235,16 @@ Hold BTN0 & all outputs off\\\bottomrule
 \end{columns}
 \vspace{2mm}
 {\footnotesize Left: full chip. Center: close-up of the controller, about 0.5 mm wide.}
+\end{frame}
+
+\begin{frame}{The logic forms one dense block with a single clock tree \who{Abdelfatah}}
+\begin{columns}[c]
+\begin{column}{0.30\textwidth}\centering\includegraphics[height=0.50\textheight]{placement_density.jpg}\\[1mm]{\footnotesize Placement density}\end{column}
+\begin{column}{0.30\textwidth}\centering\includegraphics[height=0.50\textheight]{ir_drop.jpg}\\[1mm]{\footnotesize Voltage drop}\end{column}
+\begin{column}{0.36\textwidth}\centering\includegraphics[width=\linewidth]{clock_tree.png}\\[1mm]{\footnotesize Clock tree}\end{column}
+\end{columns}
+\vspace{4mm}
+{\small 49 clock buffers and 4 inverters drive 264 flip-flops. Estimated power 1.4 mW, worst supply drop 0.35 mV.}
 \end{frame}
 
 \begin{frame}{The final run meets 100 MHz and passes the physical checks \who{Abdelfatah}}
@@ -194,7 +272,6 @@ LVS, antenna & pass & pass\\\bottomrule
 \textbf{\color{navy}Still to do}
 \begin{enumerate}\setlength\itemsep{6pt}
 \item Measure frequency, duty cycle and dead-time with an oscilloscope
-\item Add the Vivado utilization and timing reports
 \item Before fabrication: real I/O loads and a complete rerun of the ASIC flow
 \end{enumerate}
 \vspace{4mm}
