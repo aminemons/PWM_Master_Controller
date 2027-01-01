@@ -1,0 +1,12 @@
+KLayout DRC of the released chip_top.gds, 31 December 2026 and 1 January 2027
+
+File      chip_top.gds of release v1.0-cand1
+SHA-256   d8a59f9d230f5e0a1dc2f3571f205d49e9c74cb54fb91ef683cb63dba8da9d16
+Tool      KLayout 0.30.12, container hpretl/iic-osic-tools:2026.10
+PDK       IHP-Open-PDK a49358cc0b20635fcb53c0940505e3563763fc7a (CAND1 used e73adb40)
+Command   run_drc.py --path=chip_top.gds --topcell=chip_top --no_recommended --mp=3
+          in two parts: the first part was interrupted, the second ran the remaining rule groups
+
+Violations: 0
+Rule groups checked (37): activ, activfiller, angle, cont, contbar, copperpillar, forbidden, gatpoly, gatpolyfiller, latchup, lbe, metal1, metaln, metalnfiller, metalslits, mim, nbulay, npnsubstratetie, nwell, offgrid, pad, passiv, pin, psd, pwellblock, schottkydiode, sealring, solderbump, thickgateox, topmetal1, topmetal1filler, topmetal2, topmetal2filler, topvia1, topvia2, via1, vian
+Not run again: antenna, density, recommended rules

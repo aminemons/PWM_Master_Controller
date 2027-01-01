@@ -18,6 +18,8 @@ Taken from the results dashboard that K. Abdelfatah published on 26 December 202
 | Magic vs KLayout XOR | [magic_vs_klayout_xor.txt](reports/magic_vs_klayout_xor.txt) |
 | Metal density | [metal_density.txt](reports/metal_density.txt) |
 
+The main KLayout rules were run again on the released GDS, with a newer PDK revision, and found no violation: [klayout_drc_released_gds.txt](reports/klayout_drc_released_gds.txt). This answers the timestamp question in [SUMMARY.md](SUMMARY.md) for these rules.
+
 ## Worst setup paths (slow corner, 1.08 V, 125 °C)
 
 | Path | Group | Slack (ns) |

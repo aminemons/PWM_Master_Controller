@@ -48,6 +48,7 @@ Rehearse once together with a timer. If you are late, skip slide 12 or shorten t
 - The logic is the small area in the middle. 52 pads set the size of the chip, not the logic.
 - The first complete run failed on eight I/O paths, by up to 0.35 ns in the slow corner. The final run adds 25 buffers for setup repair, and all paths pass with 0.17 ns left.
 - The critical path is a register read: address pad, read multiplexer, data pad, with no register in between. The two pads alone take 2.47 of the 5.58 ns.
+- The main design rules were checked a second time in KLayout, on the released GDS file: no violation.
 - Possible question, can the chip be fabricated: not yet. The 6 fF output load is only an assumption, one net exceeds the fanout limit, and the flow should be rerun from the committed files.
 - Possible question, how were the 2,441 Magic errors removed: with a corrected Magic setup for this process, and by flattening three protection cells of the pads. The new bondpad, which starts at Metal 3, removed the conflicts at the pads.
 
