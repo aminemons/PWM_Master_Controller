@@ -5,7 +5,7 @@ The top level \code{pwm_master_controller} connects the register interface, the 
 
 The integration testbench uses only the external ports. It programs four different channels, counts the high cycles in both modes, and checks the complementary pair, STATUS, the enables and the reset. The same test is repeated on two gate-level netlists from Yosys: one with generic gates and one mapped to the standard cells of the IHP process, both without delays. It also passes through the chip top of Section~\ref{sec:asic}, with the functional models of the pads. Table~\ref{tab:tests} summarizes the results, which were reproduced for this report with Icarus Verilog 12.0 and Yosys 0.52; the archived team run used versions 11.0 and 0.71 and gave the same counts.
 
-The three testbenches were also run in the Vivado 2026.1 simulator (Fig.~\ref{fig:vivtop}). The control test reports its 811 checks and ends at 8,211~ns, and the integration test ends at 3,601~ns; both times are identical in Icarus Verilog. The datapath test lasts 5.95~ms of simulated time. Its archived Vivado captures cover the first 10~\textmu s, so the complete count in Table~\ref{tab:tests} comes from Icarus Verilog.
+The three testbenches were also run in the Vivado 2026.1 simulator (Fig.~\ref{fig:vivtop}). The control test reports its 811 checks and ends at 8,211~ns, and the integration test ends at 3,601~ns; both times are identical in Icarus Verilog. The datapath test ends at 5,954,251~ns in Icarus Verilog, and the cursor of the saved Vivado waveform is at the same time; a failed check would have stopped the test earlier. Its captures show the first 10~\textmu s, and the count in Table~\ref{tab:tests} comes from Icarus Verilog.
 
 \begin{figure*}[tb]
 \centering
