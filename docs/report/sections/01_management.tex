@@ -14,16 +14,16 @@ The team has five members. The technical roles follow the handout~\cite{handout}
 \toprule
 \textbf{Member} & \textbf{Technical role} & \textbf{Virtual role}\\
 \midrule
-B.\ Abdelouahab & Team leader, architect & Project Manager, Documentation (shared)\\
+B.\ Abdelouahab & Team leader, architect & Project Manager\\
 A.\ Allab & RTL designer (datapath) & Git Manager (repository)\\
-Karim & RTL designer (control) & Designer Manager, Documentation (shared)\\
+Karim & RTL designer (control) & Designer Manager\\
 R.\ Omar & Verification and FPGA & Test Manager\\
-K.\ Abdelfatah & Physical design & ---\\
+K.\ Abdelfatah & Physical design & Documentation Manager\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The Project Manager owns the specification, the register map and the schedule, and arbitrates every interface change. The repository is the responsibility of Amine Allab (RTL designer), who checks that code, tests and documents are pushed regularly. The Designer Manager checks that each block respects the agreed ports, and the Test Manager refuses to close a block without a self-checking testbench. Documentation, including the final IEEE report, is handled jointly by the Project Manager and the Designer Manager. Regular checkpoints compare progress with the plan.
+The Project Manager owns the specification, the register map and the schedule, and arbitrates every interface change. The repository is the responsibility of Amine Allab (RTL designer), who checks that code, tests and documents are pushed regularly. The Designer Manager checks that each block respects the agreed ports, and the Test Manager refuses to close a block without a self-checking testbench. The Documentation Manager checks that every member's section of the IEEE report is written, follows the template and stays within the 10-page limit, and that the documentation files of the repository are up to date. Regular checkpoints compare progress with the plan.
 
 \section{Specification and Architecture}\label{sec:spec}
 The design was split into three parts developed in parallel: the datapath (prescaler and PWM channels), the control logic (register interface and dead-time unit) and the top-level integration. Freezing the ports between them early let each designer work and test independently. Fig.~\ref{fig:arch} shows the resulting architecture; the baseline decisions are:
@@ -45,11 +45,31 @@ The design was split into three parts developed in parallel: the datapath (presc
 f_{\text{edge}} &= \frac{f_{\text{clk}}}{(S+1)\,P}, \qquad \text{duty}=\frac{D}{P}\label{eq:fedge}\\
 f_{\text{center}} &= \tfrac{1}{2}\,f_{\text{edge}}\label{eq:fcenter}
 \end{align}
-With $S$ the prescaler value, $P$ the period and $D$ the duty: at 100~MHz, $S=9$, $P=1000$, $D=250$ gives 10~kHz at 25\,\% (edge-aligned). The register map is the reference for the testbenches and the FPGA programming sequence and cannot change without team agreement.
+With $S$ the prescaler value, $P$ the period and $D$ the duty: at 100~MHz, $S=9$, $P=1000$, $D=250$ gives 10~kHz at 25\,\% (edge-aligned). The register map (Table~\ref{tab:regmap}) is the reference for the testbenches and the FPGA programming sequence and cannot change without team agreement.
 
 \begin{callout}{Prescribed programming order}
 (1) write \texttt{CTRL = 0} and wait two clock edges; (2) program divider, periods, widths and dead-time; (3) write \texttt{CTRL} last.
 \end{callout}
+
+\begin{table*}[t]
+\caption{Register map (16-bit data bus, 4-bit address)}\label{tab:regmap}
+\centering\footnotesize
+\arrayrulecolor{navy}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}llllX@{}}
+\toprule
+\textbf{Address} & \textbf{Register} & \textbf{Access} & \textbf{Reset} & \textbf{Fields and behaviour}\\
+\midrule
+\texttt{0x0} & CTRL & R/W & \texttt{0x0000} & bit~0 \code{glob_en} (global enable); bit~1 \code{comp_en} (dead-time on channel~0); bits 7:4 \code{ch_en} (one enable per channel); bits 11:8 \code{ch_center} (1 = center-aligned); bits 3:2 and 15:12 are not stored and read 0\\
+\texttt{0x1} & PRESCALE & R/W & \texttt{0x0000} & bits 15:0, divider $S$; one tick every $S+1$ clock cycles\\
+\texttt{0x2} & DEAD\_TIME & R/W & \texttt{0x00} & bits 7:0, dead-time in system clock cycles (channel~0 pair only)\\
+\texttt{0x3} & STATUS & R/O & live & bit~4 \code{pwm0_n}, bits 3:0 \code{pwm_out[3:0]}: live output levels; writes ignored\\
+\texttt{0x4}--\texttt{0x7} & PERIOD0--3 & R/W & \texttt{0x0001} & bits 15:0, period $P$ in ticks; $P=0$ disables the channel\\
+\texttt{0x8}--\texttt{0xB} & DUTY0--3 & R/W & \texttt{0x0000} & bits 15:0, high time $D$ in ticks; $D=0$ gives 0\,\%, $D\geq P$ gives 100\,\%\\
+\texttt{0xC}--\texttt{0xF} & Reserved & --- & --- & writes ignored, reads return 0\\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \section{Roadmap, Tools and Quality}\label{sec:roadmap}
 Work was organized in four successive phases (Table~\ref{tab:phases}, Fig.~\ref{fig:flow}). The RTL is frozen at the end of Phase~2 so that FPGA and ASIC work start from a stable design. Every grading point has an owner: RTL and verification (Allab, Karim, Omar), FPGA demo (Omar), ASIC flow (Abdelfatah), report (all).
@@ -77,4 +97,3 @@ Presentation & 20 min, all members & 3 Jan 2027\\
 \end{table}
 
 RTL is Verilog-2001 and the testbenches are SystemVerilog, simulated with Icarus Verilog~\cite{icarus} and the Vivado simulator, and synthesized with Yosys~\cite{yosys}. The FPGA target is a RealDigital Boolean board~\cite{boolean} (Spartan-7, 100~MHz) programmed from Vivado; the ASIC flow is LibreLane~\cite{librelane} (Yosys and OpenROAD~\cite{openroad}) with the IHP SG13G2 PDK~\cite{ihp}. The resources are one board, one Vivado installation and otherwise open-source software. All files are in one Git repository~\cite{repo} (\code{rtl/}, \code{tb/}, \code{constraints/}, \code{scripts/}, \code{sim/}, \code{fpga/}, \code{asic/}, \code{docs/}). One command, \code{bash run_sim.sh}, runs all self-checking testbenches and fails if any of them fails.
-
