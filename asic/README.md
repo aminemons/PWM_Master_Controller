@@ -19,4 +19,4 @@ The ASIC implementation targets the **IHP SG13G2** PDK using the **LibreLane `Ch
 * **GDSII Checksums:** Large binary outputs (`*.gds`, `*.odb`, `*.def`, `*.spef`, `librelane/runs/`) are excluded from Git via `.gitignore`. Verify downloaded GDSII binaries against [`SHA256SUMS.txt`](results/CAND1/SHA256SUMS.txt) (or download `chip_top.gds` from the [v1.0-cand1 release](https://github.com/aminemons/PWM_Master_Controller/releases/tag/v1.0-cand1)).
 * **Full ASIC report:** [`CAND1_ASIC_Report.pdf`](ihp_sg13g2/docs/CAND1_ASIC_Report.pdf), by K. Abdelfatah.
 * **Report excerpts and metrics:** [`REPORTS.md`](results/CAND1/REPORTS.md).
-* **Flow sources:** the configuration, constraints, chip top and bondpad are in [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1) until it is merged.
+* **Flow sources:** the configuration, constraints, chip top and bondpad are in [`ihp_sg13g2/`](ihp_sg13g2).

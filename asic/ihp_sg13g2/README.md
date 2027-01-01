@@ -16,7 +16,7 @@ This directory is the full-chip ASIC implementation workspace for
 
 ## Workspace map
 
-The files below are in [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1) until it is merged. The results are in [`asic/results/CAND1/`](../results/CAND1/SUMMARY.md).
+The results are in [`asic/results/CAND1/`](../results/CAND1/SUMMARY.md).
 
 - `src/chip_top.sv`: IHP pad instances and full-chip ports.
 - `src/chip_core.sv`: Mapping from pad buses to `pwm_master_controller`.

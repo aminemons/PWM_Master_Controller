@@ -23,7 +23,7 @@ The full ASIC report by Abdelfatah is [CAND1_ASIC_Report.pdf](../asic/ihp_sg13g2
 | Abdelouahab | Give Abdelfatah a management role. The evaluation gives 1 point per member for it, and the table in Section 2 shows none. |
 | Abdelouahab | Run the datapath test to the end in Vivado and save the line that starts with `PASS`. The captures we have stop at 10 µs; the full test lasts 5.95 ms. |
 | Omar | Review Sections 7 and 8. Bring the board with the LED version loaded. If an oscilloscope is available, fill in the last column of [MEASUREMENTS.md](../fpga/MEASUREMENTS.md). |
-| Abdelfatah | Review Section 9. In [pull request 1](https://github.com/aminemons/PWM_Master_Controller/pull/1), `make librelane` still starts `config.yaml`, the setup of 23 December. It should start `config_bondpad_m3start.yaml`, the setup of the final run. |
+| Abdelfatah | Review Section 9. Pull request 1 is merged. In its [Makefile](../asic/ihp_sg13g2/Makefile), `make librelane` still starts `config.yaml`, the setup of 23 December. It should start `config_bondpad_m3start.yaml`, the setup of the final run. |
 | Karim | Review Section 6 and check the spelling of the name on the title page. |
 | Amine | Review Section 5 and be ready to explain `pwm_channel.v`. |
 
