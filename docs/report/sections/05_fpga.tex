@@ -56,4 +56,4 @@ Failing paths & 0\\
 \end{tabularx}
 \end{table}
 
-Vivado implements the current version with 1.5\,\% of the look-up tables of the XC7S50 and meets 100~MHz (Table~\ref{tab:vivado}). The critical path goes from the PERIOD0 register to the counter of channel~0. It takes 8.43~ns, 3.48~ns in logic and 4.95~ns in routing, because the end of the frame is computed from the period in the same clock cycle. The switches and the LEDs have no delay constraint: the switches pass through two synchronization flip-flops, and the LEDs need no timing.
+Vivado implements the current version with 1.5\,\% of the look-up tables of the XC7S50 and meets 100~MHz (Table~\ref{tab:vivado}). The critical path goes from the PERIOD0 register to the counter of channel~0. It takes 8.43~ns, 3.48~ns in logic and 4.95~ns in routing, because the end of the frame is computed from the period in the same clock cycle. The reports are explained in the separate document \code{FPGA_Implementation.pdf} of the repository. The switches and the LEDs have no delay constraint: the switches pass through two synchronization flip-flops, and the LEDs need no timing.

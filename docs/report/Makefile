@@ -6,6 +6,9 @@ all:
 single:
 	latexmk -pdf -interaction=nonstopmode single.tex
 	cp single.pdf PWM_Report_single_column.pdf
+fpga:
+	latexmk -pdf -interaction=nonstopmode fpga_results.tex
+	cp fpga_results.pdf FPGA_Implementation.pdf
 waves:
 	python figures/src/make_waves.py
 clean:

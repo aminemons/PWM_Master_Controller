@@ -1,0 +1,117 @@
+% Vivado utilization and timing reports, explained: latexmk -pdf fpga_results.tex
+\documentclass[10pt,a4paper]{extarticle}
+\def\singlecol{}
+\input{preamble}
+\begin{document}
+\fronttitle{%
+\vspace{0.6cm}
+{\sffamily\color{navy}\fontsize{17}{22}\selectfont FPGA Implementation Results\par}
+\vspace{0.3cm}
+{\sffamily\small Explanation of the Vivado utilization and timing reports\par}
+\vspace{0.15cm}
+{\sffamily\scriptsize Four-Channel PWM Controller, MNE303 --- reports produced by B.\ Abdelouahab on 31 December 2026\par}
+\vspace{0.4cm}}
+
+\section{What was implemented}
+The reports describe the complete design after placement and routing: the PWM controller and the board wrapper \code{pwm_boolean_led_top}. The wrapper synchronizes the 16 switches, writes the registers and drives five LEDs and one servo output. The values below are copied from \code{boolean_servo_utilization.rpt} and \code{boolean_servo_timing_summary.rpt} in \code{fpga/reports/}.
+
+\begin{table}[h]
+\caption{Conditions}\label{tab:cond}
+\centering\footnotesize\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Tool & Vivado 2026.1, build 6511674\\
+Device & Spartan-7 \code{xc7s50csga324-1}, RealDigital Boolean board\\
+Clock & \code{sys_clk_pin}, 10~ns, 100~MHz\\
+Design state & Routed\\
+Version of the wrapper & Servo version: 18 inputs and 6 outputs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Resources}
+\begin{table}[h]
+\caption{Resources used}\label{tab:res}
+\centering\footnotesize\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}lrrrX@{}}
+\toprule
+\textbf{Resource} & \textbf{Used} & \textbf{Available} & \textbf{Share} & \textbf{Role in the design}\\
+\midrule
+Look-up tables (LUT) & 486 & 32,600 & 1.49\,\% & Comparisons, next counter values, register decoding\\
+Flip-flops & 297 & 65,200 & 0.46\,\% & Registers, counters, switch synchronizers, sequencer\\
+Latches & 0 & 65,200 & 0\,\% & None: every state is held in a flip-flop\\
+Slices & 185 & 8,150 & 2.27\,\% & Groups of LUTs and flip-flops\\
+Block RAM & 0 & 75 & 0\,\% & No memory is needed\\
+DSP & 0 & 120 & 0\,\% & No multiplication\\
+I/O pins & 24 & 210 & 11.43\,\% & Clock, reset button, 16 switches, 5 LEDs, servo\\
+Global clock buffer & 1 & 32 & 3.13\,\% & One clock for the whole design\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{LUTs.} 330 LUTs use one output and 156 use both, so 486 LUTs hold 642 logic functions.
+\item \textbf{Carry chains.} 108 CARRY4 cells build the 16-bit counters, subtractions and comparisons of the prescaler and of the four channels, and the smaller dead-time counter.
+\item \textbf{Flip-flops.} 292 are cleared and 5 are set by the asynchronous reset. The controller alone has 262 flip-flops and the wrapper source adds 75, which makes 337. Vivado keeps 297, because the demo always writes the same settings: bits that never change are replaced by constants. Yosys does the same and keeps 293.
+\end{itemize}
+
+\section{Timing}
+\begin{table}[h]
+\caption{Timing summary}\label{tab:tim}
+\centering\footnotesize\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}lrrX@{}}
+\toprule
+\textbf{Check} & \textbf{Worst slack} & \textbf{Failing} & \textbf{Meaning}\\
+\midrule
+Setup & $+1.537$~ns & 0 & Data arrive early enough before the next clock edge\\
+Hold & $+0.175$~ns & 0 & Data stay stable long enough after the clock edge\\
+Pulse width & $+4.500$~ns & 0 & The clock pulses are long enough\\
+Reset recovery & $+3.733$~ns & 0 & The reset is released early enough before the clock edge\\
+Reset removal & $+0.666$~ns & 0 & The reset is released late enough after the clock edge\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A positive slack means that the constraint is met. Vivado checked 803 endpoints for setup and hold and reports: ``All user specified timing constraints are met.''
+
+\subsection{Critical path}
+The slowest path starts at bit 1 of the PERIOD0 register and ends at bit 6 of the counter of channel~0. It belongs to \code{pwm_channel.v}: in one clock cycle the circuit computes $\mathrm{period}-1$, compares it with the counter and chooses the next counter value.
+
+\begin{table}[h]
+\caption{Delay along the critical path}\label{tab:path}
+\centering\footnotesize\arrayrulecolor{navy}
+\begin{tabularx}{\columnwidth}{@{}Xlrr@{}}
+\toprule
+\textbf{Step} & \textbf{Cells} & \textbf{Logic (ns)} & \textbf{Wire after it (ns)}\\
+\midrule
+PERIOD0 register & FDCE & 0.456 & 1.020\\
+Subtraction, input & LUT2 & 0.156 & 0.537\\
+Subtraction, first carry chain & 3 CARRY4 & 1.153 & 0.675\\
+Subtraction, last bits & CARRY4 & 0.781 & 0.969\\
+Comparison with the counter & LUT4, CARRY4 & 0.689 & 1.062\\
+Choice of the next value & LUT4 & 0.124 & 0.684\\
+Input of the counter bit & LUT6 & 0.124 & 0\\
+\midrule
+\textbf{Total, 8.43~ns} & 9 levels & \textbf{3.483} & \textbf{4.948}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Wires take 59\,\% of the delay and logic 41\,\%. The path needs 8.46~ns with clock skew, clock uncertainty and setup time, so 1.54~ns of the 10~ns remain. By calculation, this placement would work up to about 118~MHz. This is an estimate: no run was made above 100~MHz. To go faster, $\mathrm{period}-1$ could be stored in a register.
+
+\subsection{Reset}
+The synchronized reset goes to 295 flip-flops. Its longest wire takes 4.54~ns, which explains the recovery slack of 3.73~ns. There is still a large margin.
+
+\section{Warnings and limits}
+\begin{itemize}
+\item \textbf{22 missing I/O delays (TIMING-18).} They are the 16 switches and the 6 outputs. The switches are slow and pass through two synchronization flip-flops. The LEDs and the servo have no timing relation with the clock of another circuit. The warning is therefore expected.
+\item \textbf{Reset button.} It has a false path constraint, because it only drives the asynchronous input of the reset synchronizer.
+\item \textbf{Version.} The reports describe the servo version. The board photographs show the LED version, which has no Vivado report in the repository.
+\item \textbf{Not covered.} These reports contain no power estimate and no measurement on the board.
+\end{itemize}
+
+\section{Conclusion}
+The design uses 1.5\,\% of the LUTs and 0.5\,\% of the flip-flops of the XC7S50, infers no latch, and meets 100~MHz with no failing path.
+
+To write the reports again: \code{vivado -mode batch -source scripts/build_boolean.tcl}
+\end{document}

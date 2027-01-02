@@ -1,5 +1,7 @@
 # Vivado reports
 
+Full explanation, 2 pages: [FPGA_Implementation.pdf](../../docs/report/FPGA_Implementation.pdf).
+
 Implementation of the servo version of the Boolean wrapper, after routing. Vivado 2026.1, device xc7s50csga324-1, 31 December 2026.
 
 | Result | Value | Report |

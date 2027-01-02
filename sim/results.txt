@@ -49,3 +49,9 @@ PASS board timing checks=7 (version LED)
 PASS servo n=0 pulse=1.000 ms period=20.0 ms checks=3
 PASS servo n=6 pulse=1.384 ms period=20.0 ms checks=3
 PASS servo n=15 pulse=1.960 ms period=20.0 ms checks=3
+
+Simulateur Vivado / exécution de R. Omar, reçue le 1er janvier 2027
+(capture : docs/images/vivado/console_pass_three_tests.png)
+PASS Amine datapath checks=595418     fin à 5954251 ns
+PASS Karim control checks=811         fin à 8211 ns
+PASS top checks=132                   fin à 3601 ns

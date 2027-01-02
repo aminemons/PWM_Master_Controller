@@ -37,9 +37,10 @@ Rehearse once together with a timer. If you are late, skip slide 12 or shorten t
 
 ## Omar, slides 11 to 15
 - The tests compare against computed values and stop at the first error. The same integration test passes on the synthesized netlist.
-- Vivado and Icarus Verilog stop at the same simulated time: 8,211 ns for the control test, 3,601 ns for the integration test.
+- Slide 11: point at the three PASS lines of the Vivado console. Vivado and Icarus Verilog give the same counts and stop at the same simulated time: 5,954,251 ns for the datapath, 8,211 ns for the control test, 3,601 ns for the integration test.
 - Slide 13: the Vivado implementation has no failing path. 1.54 ns of the 10 ns are left.
-- Possible question, why 297 flip-flops and not 262: 262 are in the controller, the others synchronize the switches and write the registers.
+- Possible question, why 297 flip-flops and not 262: the controller has 262 and the board wrapper adds 75, which makes 337. Vivado removes the bits that never change in the demo and keeps 297.
+- All details of slide 13 are in `docs/report/FPGA_Implementation.pdf`.
 - Demo order is on slide 15. Start with all switches off and press BTN0.
 - If the board fails, use the photographs on slide 14.
 

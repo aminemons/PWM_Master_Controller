@@ -1,6 +1,6 @@
 # Handover
 
-State of the project on 1 January 2027.
+State of the project on 2 January 2027.
 
 ## Deliverables
 
@@ -8,6 +8,8 @@ State of the project on 1 January 2027.
 | --- | --- | --- |
 | **Report to submit** | [PWM_Report_single_column.pdf](report/PWM_Report_single_column.pdf) | 10 pages, single column, as the course sheet asks. Each owner reviews their section |
 | Report, team template | [PWM_Report.pdf](report/PWM_Report.pdf) | Same text in two columns |
+| Verification section by Omar | [Verification_Section_Omar.pdf](report/Verification_Section_Omar.pdf) | His text and captures are in Section 7 of the report |
+| Vivado reports, explained | [FPGA_Implementation.pdf](report/FPGA_Implementation.pdf) | 2 pages: resources, timing, critical path, warnings |
 | Slides | [PWM_Slides.pdf](slides/PWM_Slides.pdf) | 20 slides for 20 minutes, speaker shown on each; [speaker notes](slides/SPEAKER_NOTES.md) |
 | RTL and tests | [`rtl/`](../rtl), [`tb/`](../tb), `run_sim.sh` | All tests pass |
 | FPGA demo | [`fpga/boolean/`](../fpga/boolean) | The LED version was seen on the board. The servo version is only simulated |
@@ -20,8 +22,7 @@ The full ASIC report by Abdelfatah is [CAND1_ASIC_Report.pdf](../asic/ihp_sg13g2
 | Owner | Task |
 | --- | --- |
 | All | Be present on Sunday 3 January 2027, in the lecture and in the lab session: an absent member gets 0. Rehearse the slides once together, 20 minutes. |
-| Abdelouahab | Give Abdelfatah a management role. The evaluation gives 1 point per member for it, and the table in Section 2 shows none. |
-| Omar | Review Sections 7 and 8. Bring the board with the LED version loaded. If an oscilloscope is available, fill in the last column of [MEASUREMENTS.md](../fpga/MEASUREMENTS.md). |
+| Omar | Review Section 8. Bring the board with the LED version loaded. If an oscilloscope is available, fill in the last column of [MEASUREMENTS.md](../fpga/MEASUREMENTS.md). |
 | Abdelfatah | Review Section 9. Pull request 1 is merged. In its [Makefile](../asic/ihp_sg13g2/Makefile), `make librelane` still starts `config.yaml`, the setup of 23 December. It should start `config_bondpad_m3start.yaml`, the setup of the final run. |
 | Karim | Review Section 6 and check the spelling of the name on the title page. |
 | Amine | Review Section 5 and be ready to explain `pwm_channel.v`. |
@@ -45,10 +46,11 @@ bash run_sim.sh                                     # all RTL tests
 mkdir -p build && yosys -s scripts/synth.ys         # generic netlist
 vivado -mode batch -source scripts/build_boolean.tcl -tclargs led_only
 make -C docs/report && make -C docs/report single   # both reports
+make -C docs/report fpga                            # Vivado reports, explained
 make -C docs/slides                                 # slides
 ```
 
-Tested with Icarus Verilog 12.0, Yosys 0.52 and MiKTeX. The Vivado scripts were only checked outside Vivado. The reports in `fpga/reports/` come from the project of Abdelouahab, Vivado 2026.1.
+Tested with Icarus Verilog 12.0, Yosys 0.52 and MiKTeX. Omar ran `sim_vivado.tcl` in Vivado and all three tests passed. `build_boolean.tcl` was only checked outside Vivado. The reports in `fpga/reports/` come from the project of Abdelouahab, Vivado 2026.1.
 
 ## Demo
 

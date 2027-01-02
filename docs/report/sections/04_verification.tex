@@ -1,18 +1,15 @@
 % !TEX root = ../main.tex
 \section{Integration and Verification}\label{sec:verif}
-\owner{Top level: B.\ Abdelouahab --- Test Manager: R.\ Omar}
+\owner{Author: R.\ Omar (Test Manager) --- top level: B.\ Abdelouahab}
 The top level \code{pwm_master_controller} connects the register interface, the prescaler, four channels and the dead-time unit. It adds only the AND of the global and channel enables, and it disables the complementary pair if $P_0=0$. Channels 1 to 3 go directly to the outputs; channel~0 passes through the dead-time unit and is one clock cycle later.
 
-The integration testbench uses only the external ports. It programs four different channels, counts the high cycles in both modes, and checks the complementary pair, STATUS, the enables and the reset. The same test is repeated on two gate-level netlists from Yosys: one with generic gates and one mapped to the standard cells of the IHP process, both without delays. It also passes through the chip top of Section~\ref{sec:asic}, with the functional models of the pads. Table~\ref{tab:tests} summarizes the results, which were reproduced for this report with Icarus Verilog 12.0 and Yosys 0.52; the archived team run used versions 11.0 and 0.71 and gave the same counts.
+\subsection{Strategy and tools}
+The design was verified by simulation before the hardware implementation. The datapath and the control logic were first tested alone, then the complete controller was tested through its external ports. All testbenches are self-checking: each one compares the outputs with expected values and stops at the first error.
 
-The three testbenches were also run in the Vivado 2026.1 simulator (Fig.~\ref{fig:vivtop}). The control test reports its 811 checks and ends at 8,211~ns, and the integration test ends at 3,601~ns; both times are identical in Icarus Verilog. The datapath test ends at 5,954,251~ns in Icarus Verilog, and the cursor of the saved Vivado waveform is at the same time; a failed check would have stopped the test earlier. Its captures show the first 10~\textmu s, and the count in Table~\ref{tab:tests} comes from Icarus Verilog.
+The three main testbenches were run in the Vivado simulator with a 100~MHz clock, using the script \code{sim_vivado.tcl}, and again in Icarus Verilog 12.0. The gate-level and board wrapper tests were run with Icarus Verilog; the netlists come from Yosys.
 
-\begin{figure*}[tb]
-\centering
-\includegraphics[width=\ifdefined\singlecol 0.92\else 0.85\fi\textwidth]{vivado_programming.png}\\[1pt]{\footnotesize (a) Programming, then the four channels}\\[5pt]
-\includegraphics[width=\ifdefined\singlecol 0.92\else 0.85\fi\textwidth]{vivado_pair.png}\\[1pt]{\footnotesize (b) Complementary pair}
-\caption{Integration test in the Vivado simulator. (a) The registers are written and read back, then CTRL = 0x00F1 starts four channels with duty cycles of 25, 50, 75 and 100\,\%. (b) With $P=10$, $D=5$ and a dead-time of 2, \code{pwm_out[0]} and \code{pwm0_n} are each high for 3 cycles and separated by 2 cycles.}\label{fig:vivtop}
-\end{figure*}
+\subsection{Tests}
+The unit tests are described in Sections~\ref{sec:datapath} and~\ref{sec:control}. The integration test programs the four channels through the register interface and counts the cycles during which each output is high, in both modes. It also checks the enables, the complementary pair, the dead-time, STATUS and the reset.
 
 \begin{table}[h]
 \caption{Verification results}\label{tab:tests}
@@ -22,9 +19,9 @@ The three testbenches were also run in the Vivado 2026.1 simulator (Fig.~\ref{fi
 \toprule
 \textbf{Test} & \textbf{Checks} & \textbf{Result} & \textbf{Simulator}\\
 \midrule
-Datapath, RTL & 595,418 & pass & Icarus\\
-Control logic, RTL & 811 & pass & Icarus, Vivado\\
-Complete controller, RTL & 132 & pass & Icarus, Vivado\\
+Datapath, RTL & 595,418 & pass & Vivado, Icarus\\
+Control logic, RTL & 811 & pass & Vivado, Icarus\\
+Complete controller, RTL & 132 & pass & Vivado, Icarus\\
 Same, generic gates & 132 & pass & Icarus\\
 Same, IHP SG13G2 cells & 132 & pass & Icarus\\
 Same, RTL inside the chip top with pads & 132 & pass & Icarus\\
@@ -36,4 +33,23 @@ Pin timing of the board, LED version & 7 & pass & Icarus\\
 \end{tabularx}
 \end{table}
 
-Synthesis reports no latches and no structural problems. The controller has 262 flip-flops: 162 in the register interface, 72 in the four channels, 16 in the prescaler and 12 in the dead-time unit.
+\subsection{Results}
+All tests passed (Table~\ref{tab:tests}). Fig.~\ref{fig:console} shows the messages of the three main testbenches in Vivado. The simulations end at 5,954,251~ns (datapath), 8,211~ns (control) and 3,601~ns (integration), and both simulators give the same counts and the same end times.
+
+Fig.~\ref{fig:vivtop} shows the integration test. In (b) the markers are at 2,905~ns and 2,925~ns: the dead-time is 2 clock cycles, 20~ns, during which both outputs are low.
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=\ifdefined\singlecol 0.86\else 0.72\fi\textwidth]{vivado_console.png}
+\caption{Vivado console output of the three testbenches.}\label{fig:console}
+\end{figure*}
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=\ifdefined\singlecol 0.92\else 0.85\fi\textwidth]{vivado_programming.png}\\[1pt]{\footnotesize (a) Programming, then the four channels}\\[5pt]
+\includegraphics[width=\ifdefined\singlecol 0.42\else 0.40\fi\textwidth]{vivado_deadtime.png}\\[1pt]{\footnotesize (b) Complementary pair}
+\caption{Integration test in the Vivado simulator. (a) The registers are written and read back, then CTRL = 0x00F1 starts four channels with duty cycles of 25, 50, 75 and 100\,\%. (b) With $P=10$, $D=5$ and a dead-time of 2, \code{pwm_out[0]} and \code{pwm0_n} are each high for 3 cycles and separated by 2 cycles.}\label{fig:vivtop}
+\end{figure*}
+
+\subsection{Gate-level simulation}
+The integration test was repeated on two synthesized netlists: one with generic gates and one with the standard cells of the IHP process. Both pass the same 132 checks, which shows that synthesis kept the behavior. The test also passes through the chip top of Section~\ref{sec:asic}, with the functional models of the pads. These simulations have no delays, so they do not check timing. Synthesis reports no latches and no structural problems. The controller has 262 flip-flops: 162 in the register interface, 72 in the four channels, 16 in the prescaler and 12 in the dead-time unit.

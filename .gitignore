@@ -15,4 +15,5 @@ vivado*.log
 *.synctex.gz
 /docs/report/main.pdf
 /docs/report/single.pdf
+/docs/report/fpga_results.pdf
 /docs/slides/slides.pdf

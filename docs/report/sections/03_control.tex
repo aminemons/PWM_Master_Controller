@@ -4,26 +4,7 @@
 The control logic stores the configuration and protects the complementary outputs of channel~0.
 
 \subsection{Register interface}
-A write takes place on the rising clock edge when \code{we} is high. The 4-bit address selects one 16-bit word of Table~\ref{tab:regs}. Reading is combinational: \code{rdata} follows \code{addr} without a clock edge and does not depend on \code{we}.
-
-\begin{table}[h]
-\caption{Register map}\label{tab:regs}
-\centering\footnotesize
-\arrayrulecolor{navy}
-\begin{tabularx}{\columnwidth}{@{}ll>{\raggedright\arraybackslash}Xl@{}}
-\toprule
-\textbf{Addr.} & \textbf{Register} & \textbf{Fields} & \textbf{Reset}\\
-\midrule
-0x0 & CTRL & [0] global enable, [1] complementary enable, [7:4] channel enables, [11:8] center modes & 0\\
-0x1 & PRESCALE & [15:0] divider minus one & 0\\
-0x2 & DEAD\_TIME & [7:0] clock cycles & 0\\
-0x3 & STATUS & [3:0] \texttt{pwm\_out}, [4] \texttt{pwm0\_n}; read-only & 0\\
-0x4--0x7 & PERIOD0--3 & [15:0] ticks & 1\\
-0x8--0xB & DUTY0--3 & [15:0] ticks & 0\\
-0xC--0xF & reserved & writes ignored & 0\\
-\bottomrule
-\end{tabularx}
-\end{table}
+A write takes place on the rising clock edge when \code{we} is high. The 4-bit address selects one 16-bit word of Table~\ref{tab:regmap}. Reading is combinational: \code{rdata} follows \code{addr} without a clock edge and does not depend on \code{we}.
 
 Unused bits read as zero. After reset everything is disabled, and the periods start at 1 so that no channel begins with the special value 0. STATUS returns the output levels themselves and not the requested values, which allows software to see the effect of the dead-time. A channel runs only if both the global enable and its own enable are set. For example, \texttt{CTRL = 0x0221} starts channel~1 in center-aligned mode.
 
