@@ -5,6 +5,14 @@ The prototype uses a RealDigital Boolean board with a Spartan-7 XC7S50 and a 100
 
 The prescaler is set to 99, which gives a tick of 1~\textmu s, and the dead-time to 10 cycles (100~ns). Each group of four switches sets one channel. For the LEDs, the period is 960 ticks (1.04~kHz) and the duty value is 64 times the switch value $n$, so that the duty cycle is $n/15$. In simulation, $n=8$ gives a period of 960.0~\textmu s, LD0 high for 511.9~\textmu s, LD4 high for 447.9~\textmu s, and both low for 100~ns at each change. LD0 to LD3 show \code{pwm_out} and LD4 shows \code{pwm0_n}.
 
+Vivado generates the bitstream and the Hardware Manager programs the board over USB. Fig.~\ref{fig:prog} shows the result: the device is programmed and its startup status is HIGH, so the FPGA has loaded the design and started.
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=\ifdefined\singlecol 0.86\else 0.74\fi\textwidth]{vivado_hw_console.png}
+\caption{Programming of the Spartan-7 device in the Vivado Hardware Manager.}\label{fig:prog}
+\end{figure*}
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\textwidth]{board_660F.jpg}\\[1pt]{\footnotesize (a) SW = 0x660F}\\[5pt]
@@ -34,7 +42,7 @@ The prescaler is set to 99, which gives a tick of 1~\textmu s, and the dead-time
 \end{tabularx}
 \end{table}
 
-Fig.~\ref{fig:board} and Table~\ref{tab:board} compare the board with a simulation of the wrapper. In all photographed settings the lit LEDs are exactly those with a nonzero simulated duty cycle; switches outside the picture are taken as off. The photographs show which outputs are active; they are not a measurement of frequency, duty cycle or dead-time, for which an oscilloscope or a logic analyzer is needed.
+Fig.~\ref{fig:board} and Table~\ref{tab:board} compare the board with a simulation of the wrapper. In all photographed settings the lit LEDs are exactly those with a nonzero simulated duty cycle; switches outside the picture are taken as off. The photographs show which outputs are active; the times and duty cycles in this section come from the simulation.
 
 The photographs agree with the LED version of the wrapper (\code{fpga/boolean/led_only}): in (a), LD3 is as bright as LD2. In the current version, channel~3 drives a servo connector instead and LD3 would be on for only 6.9\,\% of the time. It is programmed with a period of 20~ms and a pulse of $1000+64n$~\textmu s. The simulated pulse is 1.000, 1.384 and 1.960~ms for $n=0$, 6 and 15. This version has not yet been documented on the board.
 

@@ -15,7 +15,7 @@ Fig.~\ref{fig:channel} shows one channel. It contains 18 flip-flops: a 16-bit co
 \caption{Structure of one channel (\code{pwm_channel}). The current count is compared before the counter advances; all registers update only on a tick.}\label{fig:channel}
 \end{figure}
 
-In \textbf{edge-aligned} mode the counter runs from 0 to $P-1$ and returns to 0. The output is high while the count is below $D$, which gives $D$ high ticks at the start of a frame of $P$ ticks. In \textbf{center-aligned} mode the counter runs up and down, and each end value is held for two ticks. The output is high while the count is at least $P-D$. This places $2D$ high ticks in the middle of a frame of $2P$ ticks, so the duty cycle is the same and the frequency is halved, as in~(\ref{eq:fcenter}). Fig.~\ref{fig:align} compares both modes.
+In \textbf{edge-aligned} (asymmetric) mode the counter runs from 0 to $P-1$ and returns to 0. The output is high while the count is below $D$, which gives $D$ high ticks at the start of a frame of $P$ ticks. In \textbf{center-aligned} (symmetric) mode the counter runs up and down, and each end value is held for two ticks. The output is high while the count is at least $P-D$. This places $2D$ high ticks in the middle of a frame of $2P$ ticks, so the duty cycle is the same and the frequency is halved, as in~(\ref{eq:fcenter}). Fig.~\ref{fig:align} compares both modes.
 
 \begin{figure}[h]
 \centering

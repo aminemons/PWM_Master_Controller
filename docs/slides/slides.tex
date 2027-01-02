@@ -31,6 +31,28 @@ National School of Nanoscience and Nanotechnology (ENSNN). 3 January 2027\par}
 \end{minipage}
 \end{frame}
 
+\begin{frame}{PWM sets the average power with a fast on/off signal \who{Abdelouahab}}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}\centering
+\begin{tikzpicture}[x=1.75cm,y=0.95cm,font=\footnotesize]
+\foreach \d/\y/\l in {0.25/3.4/25,0.5/1.7/50,0.75/0/75} {
+ \foreach \i in {0,1,2,3} \fill[teal!15] (\i,\y) rectangle ({\i+\d},{\y+1});
+ \draw[teal,thick] (0,\y) \foreach \i in {0,1,2,3} { -- (\i,\y) -- (\i,{\y+1}) -- ({\i+\d},{\y+1}) -- ({\i+\d},\y) -- ({\i+1},\y) };
+ \draw[orange!90!black,dashed,thick] (0,{\y+\d}) -- (4,{\y+\d});
+ \node[anchor=east,text=navy] at (-0.1,{\y+0.5}) {\textbf{\l\,\%}};
+}
+\draw[<->,gray] (0,-0.3) -- node[below,text=black!80] {period $P$} (1,-0.3);
+\draw[orange!90!black,dashed,thick] (2.2,-0.45) -- (2.6,-0.45) node[right,text=black!80] {average level};
+\end{tikzpicture}\end{column}
+\begin{column}{0.37\textwidth}\begin{itemize}\setlength\itemsep{8pt}
+\item The output is only 0 or 1
+\item Duty cycle = time high / period
+\item A longer pulse gives more average power
+\item Uses: LED brightness, motor speed, servo angle, power converters
+\end{itemize}\end{column}
+\end{columns}
+\end{frame}
+
 \begin{frame}{The controller covers every requirement of theme P5 \who{Abdelouahab}}
 \centering\begin{tabular}{@{}ll@{}}\toprule
 \textbf{Requirement} & \textbf{Our design}\\\midrule
@@ -44,21 +66,38 @@ Open-source ASIC flow & IHP SG13G2 with LibreLane\\\bottomrule
 \end{tabular}
 \end{frame}
 
-\begin{frame}{Each member owns one part of the flow \who{Abdelouahab}}
-\centering\small\begin{tabular}{@{}lll@{}}\toprule
-\textbf{Member} & \textbf{Part} & \textbf{Result}\\\midrule
-Berkane Abdelouahab & Architecture, integration & Register map, top level, board files\\
-Allab Amine & RTL datapath, Git & Prescaler and PWM channel with its test\\
-Abed Abdelkarim & RTL control logic & Registers and dead-time unit with their test\\
-Rouina Omar El Farouk & Verification, FPGA & Integration test and board demo\\
-Kaboub Abdelfatah & ASIC physical design & Full-chip layout in IHP SG13G2, 130 nm\\\bottomrule
+\begin{frame}{The same RTL goes to simulation, a board and a chip \who{Abdelouahab}}
+\centering
+\begin{tikzpicture}[font=\footnotesize,c/.style={draw=teal,rounded corners=2pt,minimum width=3.05cm,minimum height=2.75cm},a/.style={-{Stealth[length=2.2mm]},teal,very thick}]
+\node[c] (a) at (0,0) {}; \node[c] (b) at (3.65,0) {}; \node[c] (d) at (7.3,0) {}; \node[c] (e) at (10.95,0) {};
+\node[align=left,font=\ttfamily\fontsize{6.2}{7.6}\selectfont] at (a) {always @(posedge clk)\\\ if (tick) begin\\\ \ pwm <= count < duty;\\\ \ if (count >= last)\\\ \ \ count <= 0;\\\ \ else\\\ \ \ count <= count + 1;\\\ end};
+\node at (b) {\includegraphics[width=2.8cm,height=2.4cm,trim=0 0 560 0,clip]{vivado_programming.png}};
+\node at (d) {\includegraphics[width=2.8cm]{board_0003.jpg}};
+\node at (e) {\includegraphics[height=2.5cm]{chip_top.png}};
+\draw[a] (a)--(b); \draw[a] (b)--(d); \draw[a] (d)--(e);
+\foreach \n/\h/\x in {a/1. RTL design/{Amine, Karim,\\Abdelouahab},b/2. Simulation/{Omar, with\\each designer},d/3. FPGA/{Omar,\\Abdelouahab},e/4. ASIC layout/Abdelfatah}
+ { \node[above=1.5mm of \n,text=navy,font=\small\bfseries] {\h}; \node[below=1.5mm of \n,align=center,text=teal!80!black] {\x}; }
+\end{tikzpicture}
+
+\vspace{4mm}
+{\footnotesize Tools: Vivado 2026.1, Icarus Verilog, Yosys, LibreLane, KLayout. One Git repository for everything.}
+\end{frame}
+
+\begin{frame}{Each member owns one part and one management role \who{Abdelouahab}}
+\centering\footnotesize\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Member} & \textbf{Technical part} & \textbf{Management role} & \textbf{Result}\\\midrule
+Berkane Abdelouahab & Architecture, integration & Project Manager & Register map, top level\\[3pt]
+Allab Amine & RTL datapath & Git Manager & Prescaler, PWM channel\\[3pt]
+Abed Abdelkarim & RTL control logic & Designer Manager & Registers, dead-time unit\\[3pt]
+Rouina Omar El Farouk & Verification, FPGA & Test Manager & Integration test, board demo\\[3pt]
+Kaboub Abdelfatah & ASIC physical design & Documentation Manager & Full-chip layout, 130 nm\\\bottomrule
 \end{tabular}
-\vspace{6mm}
+\vspace{7mm}
 
 \normalsize Ports and register map were fixed first, so the parts could be built in parallel
 \end{frame}
 
-\begin{frame}{One register block configures the prescaler and four channels \who{Abdelouahab}}
+\begin{frame}{One register block configures four channels \who{Abdelouahab}}
 \centering\resizebox{!}{0.75\textheight}{\input{../report/figures/fig_architecture}}
 \end{frame}
 
@@ -75,14 +114,35 @@ Kaboub Abdelfatah & ASIC physical design & Full-chip layout in IHP SG13G2, 130 n
 \end{columns}
 \end{frame}
 
-\begin{frame}{Center alignment keeps the duty cycle and halves the frequency \who{Amine}}
+\begin{frame}{The output is high while the counter is below DUTY \who{Amine}}
+\centering
+\begin{tikzpicture}[x=0.52cm,y=0.36cm,font=\footnotesize]
+\foreach \f in {0,8,16} { \fill[teal!12] (\f,0) rectangle ({\f+3},8); }
+\foreach \f in {0,8,16,24} \draw[gray!70,dashed] (\f,-3.6) -- (\f,8.3);
+\draw[navy,thick] (0,0) \foreach \f in {0,8,16} { \foreach \c in {0,...,7} { -- ({\f+\c},\c) -- ({\f+\c+1},\c) } } -- (24,0);
+\foreach \f in {0,8,16} \foreach \c in {0,...,7} \node[font=\tiny,text=navy] at ({\f+\c+0.5},{\c+0.6}) {\c};
+\draw[orange!90!black,thick,dashed] (0,3) -- (24,3); \node[text=orange!90!black,fill=white,inner sep=1pt] at (22.3,1.7) {DUTY = 3};
+\draw[teal,very thick] (0,-3) \foreach \f in {0,8,16} { -- (\f,-3) -- (\f,-1.4) -- ({\f+3},-1.4) -- ({\f+3},-3) -- ({\f+8},-3) };
+\node[anchor=east,text=navy] at (-0.3,4) {counter}; \node[anchor=east,text=teal!80!black] at (-0.3,-2.2) {pwm};
+\draw[<->,gray] (8,-4) -- node[below,text=black!80] {PERIOD = 8 ticks} (16,-4);
+\end{tikzpicture}
+
+\vspace{3mm}
+{\small Duty cycle $=3/8=37.5\,\%$. One counter step is one tick of the prescaler, $S+1$ clock cycles.}
+\end{frame}
+
+\begin{frame}{Each channel can be asymmetric or symmetric \who{Amine}}
 \begin{columns}[c]
-\begin{column}{0.60\textwidth}\resizebox{\linewidth}{!}{\input{../report/figures/waves_align}}\\[2mm]
-{\footnotesize RTL simulation, $P=8$, $D=3$. Numbers: counter value.}\end{column}
-\begin{column}{0.36\textwidth}
-\[f_{\text{edge}}=\frac{f_{\text{clk}}}{(S+1)P}\]
-\[f_{\text{center}}=\tfrac12 f_{\text{edge}},\quad \text{duty}=\frac DP\]
-\footnotesize 100 MHz, $S=9$, $P=1000$, $D=250$:\\10 kHz or 5 kHz, 25\,\% in both modes
+\begin{column}{0.64\textwidth}\centering\resizebox{\linewidth}{!}{\input{../report/figures/fig_pwm_modes}}\\[4mm]
+\resizebox{0.80\linewidth}{!}{\input{../report/figures/waves_align}}\\[1mm]
+{\footnotesize Top: principle, equal periods. Bottom: our RTL, $P=8$, $D=3$.}\end{column}
+\begin{column}{0.33\textwidth}\small\begin{itemize}\setlength\itemsep{5pt}
+\item Asymmetric: only one edge moves
+\item Symmetric: both edges move around the middle, useful for motors
+\item Same duty cycle $D/P$
+\item In our design the symmetric frame lasts twice as long
+\end{itemize}
+\[f_{\text{edge}}=\frac{f_{\text{clk}}}{(S+1)P}\]\[f_{\text{center}}=\tfrac12 f_{\text{edge}}\]
 \end{column}
 \end{columns}
 \end{frame}
@@ -107,9 +167,38 @@ Kaboub Abdelfatah & ASIC physical design & Full-chip layout in IHP SG13G2, 130 n
 0x4--0x7 & PERIOD0--3 & ticks per frame & 1\\
 0x8--0xB & DUTY0--3 & high ticks & 0\\\bottomrule
 \end{tabular}
-\vspace{5mm}
+\vspace{4mm}
 
-\normalsize\textbf{\color{navy}Programming order:} CTRL = 0, wait two clock edges, write all parameters, write CTRL last
+\begin{tikzpicture}[x=0.78cm,y=0.62cm,font=\scriptsize]
+\foreach \a/\b/\l/\c in {0/4/not used/gray!12,4/8/center mode 3--0/teal!22,8/12/channel enable 3--0/navy!14,12/14/not used/gray!12,14/15/comp/orange!30,15/16/on/teal!45}
+ \draw[fill=\c] (\a,0) rectangle node {\l} (\b,1);
+\foreach \b in {0,...,15} \node[font=\tiny,text=black!70] at ({15.5-\b},1.25) {\b};
+\node[anchor=east] at (-0.15,0.5) {\textbf{CTRL}};
+\end{tikzpicture}
+
+{\footnotesize Example: CTRL = 0x00F1 starts four asymmetric channels}
+\vspace{3mm}
+
+\small\textbf{\color{navy}Programming order:} CTRL = 0, wait two clock edges, write all parameters, write CTRL last
+\end{frame}
+
+\begin{frame}{Dead-time protects a half bridge from a short circuit \who{Karim}}
+\centering
+\begin{tikzpicture}[font=\footnotesize,sw/.style={draw=navy,thick,minimum width=1.5cm,minimum height=0.72cm,align=center}]
+\foreach \x/\t/\cu/\cd/\u/\d/\n in {0/{Top on}/teal!35/white/on/off/{load connected to the supply},4.6/{Dead-time}/white/white/off/off/{both off: safe},9.2/{Both on}/red!30/red!30/on/on/{short circuit: never allowed}} {
+ \node[text=navy,font=\small\bfseries] at (\x,3.55) {\t};
+ \draw[thick] ({\x-0.5},2.95) -- ({\x+0.5},2.95) node[right] {supply};
+ \node[sw,fill=\cu] (u) at (\x,2.1) {\u}; \node[sw,fill=\cd] (d) at (\x,0.5) {\d};
+ \draw[thick] (\x,2.95) -- (u) -- (d) -- (\x,-0.25); \draw[thick] ({\x-0.4},-0.25) -- ({\x+0.4},-0.25); \draw[thick] ({\x-0.2},-0.36) -- ({\x+0.2},-0.36);
+ \draw[thick] (\x,1.3) -- ({\x+1.2},1.3) node[right] {load};
+ \node[anchor=east,font=\scriptsize\ttfamily] at ({\x-0.8},2.1) {pwm\_out[0]}; \node[anchor=east,font=\scriptsize\ttfamily] at ({\x-0.8},0.5) {pwm0\_n};
+ \node at (\x,-0.85) {\n};
+}
+\draw[red!80!black,very thick,-{Stealth}] (9.55,2.9) -- (9.55,-0.2);
+\end{tikzpicture}
+
+\vspace{5mm}
+{\small Real transistors need time to turn off. Our unit turns one output off, waits DEAD\_TIME clock cycles, then turns the other on.}
 \end{frame}
 
 \begin{frame}{Dead-time: both outputs are low around every transition \who{Karim}}
@@ -160,9 +249,20 @@ Board wrapper & 90 & switches, LEDs, servo pulse, pin timing\\\bottomrule
 {\footnotesize Complementary pair: 3 cycles high, 2 cycles of dead-time. Same end time as Icarus Verilog: 3,601 ns}
 \end{frame}
 
+\begin{frame}{On the board, a small wrapper replaces the processor \who{Omar}}
+\centering\resizebox{0.97\textwidth}{!}{\input{../report/figures/fig_wrapper}}
+
+\vspace{7mm}
+\begin{minipage}{0.88\textwidth}\begin{itemize}\setlength\itemsep{5pt}
+\item After reset, the sequencer writes the prescaler, dead-time, periods and duty values, then CTRL
+\item Four switches set the duty cycle of one channel: $n/15$, from 0 to 100\,\%
+\item When a switch moves, the duty values are written again
+\end{itemize}\end{minipage}
+\end{frame}
+
 \begin{frame}{The FPGA build meets 100 MHz with 1.5\,\% of the LUTs \who{Omar}}
 \begin{columns}[c]
-\begin{column}{0.52\textwidth}\centering\small\begin{tabular}{@{}lr@{}}\toprule
+\begin{column}{0.50\textwidth}\centering\small\begin{tabular}{@{}lr@{}}\toprule
 \textbf{Vivado 2026.1, after routing} & \\\midrule
 Look-up tables & 486 (1.49\,\%)\\
 Flip-flops & 297 (0.46\,\%)\\
@@ -171,12 +271,34 @@ Worst setup slack & $+1.54$ ns\\
 Worst hold slack & $+0.18$ ns\\
 Failing paths & 0\\\bottomrule
 \end{tabular}\end{column}
-\begin{column}{0.44\textwidth}\begin{itemize}\setlength\itemsep{6pt}
+\begin{column}{0.46\textwidth}\begin{itemize}\setlength\itemsep{5pt}
 \item Boolean board, Spartan-7 XC7S50
-\item Critical path: PERIOD0 register to the counter of channel 0, 8.43 ns
-\item Version with the servo on channel 3
+\item Slowest path: from the PERIOD0 register to the counter of channel 0
+\item Reports made with the servo version of the wrapper
 \end{itemize}\end{column}
 \end{columns}
+\vspace{6mm}
+\centering\begin{tikzpicture}[x=1.25cm,y=0.75cm,font=\footnotesize]
+\draw[fill=navy!25] (0,0) rectangle node {logic 3.48 ns} (3.48,1); \draw[fill=teal!30] (3.48,0) rectangle node {wires 4.95 ns} (8.43,1);
+\draw[fill=green!18] (8.463,0) rectangle node {free 1.54} (10,1);
+\draw[<->,gray] (0,-0.3) -- node[below,text=black!80] {one clock period, 10 ns} (10,-0.3);
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Vivado programs the board: the FPGA starts correctly \who{Omar}}
+\begin{columns}[c]
+\begin{column}{0.46\textwidth}\centering\fbox{\includegraphics[width=0.80\linewidth]{vivado_hw_device.png}}\\[1mm]
+{\footnotesize Board connected, XC7S50 programmed}\end{column}
+\begin{column}{0.50\textwidth}\begin{enumerate}\setlength\itemsep{6pt}
+\item Synthesis, placement and routing
+\item \texttt{write\_bitstream}: complete
+\item Open the Hardware Manager and connect the board
+\item Program the device: \texttt{pwm\_boolean\_led\_top.bit}
+\end{enumerate}\end{column}
+\end{columns}
+\vspace{5mm}
+\centering\fbox{\includegraphics[width=0.95\textwidth]{vivado_hw_console.png}}\\[1mm]
+{\footnotesize ``End of startup status: HIGH'' means that the FPGA has loaded the design and started}
 \end{frame}
 
 \begin{frame}{On the board, the LEDs match the simulation \who{Omar}}
@@ -269,16 +391,22 @@ LVS, antenna & pass & pass\\\bottomrule
 \end{columns}
 \end{frame}
 
-\begin{frame}{The design works in simulation, on the board and as a layout \who{all}}
-\textbf{\color{navy}Still to do}
-\begin{enumerate}\setlength\itemsep{6pt}
-\item Measure frequency, duty cycle and dead-time with an oscilloscope
-\item Before fabrication: real I/O loads and a complete rerun of the ASIC flow
-\end{enumerate}
+\begin{frame}{Conclusion: one design, checked at three levels \who{Abdelouahab}}
+\begin{columns}[T]
+\begin{column}{0.31\textwidth}\centering{\color{navy}\bfseries Simulation}\\[2mm]\includegraphics[height=1.9cm,width=0.9\linewidth,trim=0 0 560 0,clip]{vivado_programming.png}\\[2mm]
+{\footnotesize Three main tests pass in Vivado:\\595,418 + 811 + 132 checks}\end{column}
+\begin{column}{0.31\textwidth}\centering{\color{navy}\bfseries FPGA}\\[2mm]\raisebox{3mm}[1.9cm][0pt]{\includegraphics[width=\linewidth]{board_0003.jpg}}\\[2mm]
+{\footnotesize Runs on the Boolean board:\\100 MHz, 1.5\,\% of the LUTs}\end{column}
+\begin{column}{0.31\textwidth}\centering{\color{navy}\bfseries ASIC}\\[2mm]\includegraphics[height=1.9cm]{chip_top.png}\\[2mm]
+{\footnotesize $2\times2$ mm layout, 130 nm:\\100 MHz, no DRC error, LVS pass}\end{column}
+\end{columns}
 \vspace{4mm}
-\textbf{\color{navy}Most useful extensions:} shadow registers, so that new settings start at the end of a frame, and a registered \texttt{rdata}
-\vspace{6mm}
-
-{\small Repository: \texttt{github.com/aminemons/PWM\_Master\_Controller}}
+\textbf{\color{navy}If we continue the project}
+\begin{itemize}\setlength\itemsep{3pt}
+\item Change the settings while the PWM runs, without an irregular pulse
+\item Rerun the chip flow with the real loads of a circuit board before fabrication
+\end{itemize}
+\vspace{2mm}
+{\footnotesize Thank you. Code, report and results: \texttt{github.com/aminemons/PWM\_Master\_Controller}}
 \end{frame}
 \end{document}

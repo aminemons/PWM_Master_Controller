@@ -36,7 +36,7 @@ The ASIC run is an educational result, not a foundry signoff. Its limits are lis
 | [`constraints/`](constraints) | `.xdc` files for the Boolean and Arty A7 boards |
 | [`scripts/`](scripts) | Vivado build and simulation scripts, Yosys script |
 | [`sim/`](sim/README.md) | Simulation results and Vivado waveform layouts |
-| [`fpga/`](fpga) | Board wrappers, [measurements](fpga/MEASUREMENTS.md), [Vivado reports](fpga/reports/README.md) |
+| [`fpga/`](fpga) | Board wrappers, [board signals](fpga/BOARD_TIMING.md), [Vivado reports](fpga/reports/README.md) |
 | [`asic/`](asic/README.md) | ASIC flow, final results and report excerpts |
 | [`docs/`](docs) | [Report](docs/report), [slides](docs/slides), [images](docs/images), RTL guide, schematic |
 

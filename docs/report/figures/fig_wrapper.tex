@@ -1,0 +1,10 @@
+% Board wrapper of the FPGA demo
+\begin{tikzpicture}[font=\sffamily\footnotesize,>={Stealth[length=2mm]},b/.style={draw=teal,fill=teal!6,rounded corners=2pt,align=center,minimum height=1.35cm,minimum width=2.3cm},io/.style={align=center,font=\sffamily\footnotesize\bfseries,text=navy}]
+\node[io] (sw) {16 switches\\SW0--SW15}; \node[b,right=8mm of sw] (sy) {Synchronizer\\2 flip-flops};
+\node[b,right=8mm of sy] (fs) {Sequencer\\writes the registers};
+\node[b,draw=navy,fill=navy!8,right=14mm of fs,minimum width=3cm] (pwm) {\textbf{PWM controller}\\same RTL as the chip};
+\node[io,right=9mm of pwm] (led) {LEDs\\LD0--LD4};
+\node[b,below=8mm of fs,minimum height=8mm] (rs) {Reset synchronizer}; \node[io] (btn) at (sy |- rs) {BTN0}; \node[io,below=9mm of pwm] (clk) {Clock, 100 MHz};
+\draw[->] (sw)--(sy); \draw[->] (sy)--(fs); \draw[->,very thick] (fs)-- node[above,font=\sffamily\scriptsize] {bus} (pwm); \draw[->] (pwm)--(led);
+\draw[->] (btn)--(rs); \draw[->] (rs)--(fs); \draw[->] (clk)--(pwm);
+\end{tikzpicture}%

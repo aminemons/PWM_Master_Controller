@@ -1,0 +1,11 @@
+% Asymmetric (edge-aligned) and symmetric (center-aligned) PWM, same duty values in both rows
+\begin{tikzpicture}[x=1.9cm,y=0.62cm,font=\sffamily\scriptsize,>={Stealth[length=1.6mm]}]
+\foreach \i in {0,...,4} \draw[gray!60,dashed] (\i,-2.75) -- (\i,1.35);
+\draw[teal,thick] (0,0) \foreach \i/\d in {0/0.60,1/0.45,2/0.30,3/0.50} { -- (\i,0) -- (\i,1) -- ({\i+\d},1) -- ({\i+\d},0) -- ({\i+1},0) };
+\draw[navy,thick] (0,-2.5) \foreach \i/\d in {0/0.60,1/0.45,2/0.30,3/0.50} { -- ({\i+0.5-\d/2},-2.5) -- ({\i+0.5-\d/2},-1.5) -- ({\i+0.5+\d/2},-1.5) -- ({\i+0.5+\d/2},-2.5) -- ({\i+1},-2.5) };
+\foreach \i in {0,...,3} { \draw[<->,gray] (\i,-0.55) -- node[fill=white,inner sep=1pt,text=black!75] {PWM period} ({\i+1},-0.55); \draw[navy!60] ({\i+0.5},-2.62) -- ({\i+0.5},-2.38); }
+\draw[<->,red!70!black] (0.47,1.25) -- (0.73,1.25);
+\draw[<->,red!70!black] (0.07,-1.25) -- (0.33,-1.25); \draw[<->,red!70!black] (0.67,-1.25) -- (0.93,-1.25);
+\node[anchor=east,align=right,text=teal!80!black] at (-0.08,0.5) {\textbf{Asymmetric}\\edge-aligned};
+\node[anchor=east,align=right,text=navy] at (-0.08,-2) {\textbf{Symmetric}\\center-aligned};
+\end{tikzpicture}%
